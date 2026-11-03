@@ -1,0 +1,11 @@
+{
+  "camera": "webcam",
+  "sensor": "keyboard",
+  "templates": "templates_laptop",
+  "webcam_index": 0,
+  "resolution": [1280, 720],
+  "roi": [500, 200, 120, 200],
+  "trigger_delay_s": 0.0,
+  "timeout_s": null,
+  "min_margin": 0.02
+}
