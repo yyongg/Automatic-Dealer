@@ -1,4 +1,4 @@
-27387162564684146
+27390750439333336
 Audio_Module
 Reverb_BTDR-1H
 Digital Reverberation Unit, http://www.belton.co.kr/inc/downfile.php?seq=17&file=pdf (footprint from http://www.uk-electronic.de/PDF/BTDR-1.pdf)
@@ -98713,6 +98713,13 @@ rotary encoder illuminated switch vertical
 0
 9
 8
+SMT_slider
+CLSB12B01T
+<b>CL-SB-12B-01T</b><br>
+
+0
+3
+3
 Sensor
 ASAIR_AM2302_P2.54mm_Lead2.75mm_TabDown
 Temperature and humidity module, http://akizukidenshi.com/download/ds/aosong/AM2302.pdf
@@ -107805,6 +107812,13 @@ Panasonic VF series varistor, 6x8mm body, 3.2mm height, https://mediap.industry.
 Varistor VF
 0
 2
+2
+battery_holder
+BAT-SMD_CR2032_C9900016310
+
+
+0
+4
 2
 tactile_button
 B3F-1075
