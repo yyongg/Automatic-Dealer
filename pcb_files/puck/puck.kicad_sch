@@ -3643,10 +3643,6 @@
 		(uuid "12b69295-ac07-45e1-b9a6-35959dafd6d0")
 	)
 	(no_connect
-		(at 181.61 121.92)
-		(uuid "21cc1ef4-15b4-4410-bb01-daa425cc1ed2")
-	)
-	(no_connect
 		(at 186.69 82.55)
 		(uuid "25abf9cb-9d6a-481c-8706-5cf045800b6f")
 	)
@@ -3677,10 +3673,6 @@
 	(no_connect
 		(at 215.9 91.44)
 		(uuid "7e83c63b-31ad-4035-a509-26b3e8558560")
-	)
-	(no_connect
-		(at 181.61 124.46)
-		(uuid "8a238863-270a-44d4-b31a-16ad685e36df")
 	)
 	(no_connect
 		(at 212.09 104.14)
@@ -3862,6 +3854,16 @@
 	)
 	(wire
 		(pts
+			(xy 195.58 38.1) (xy 198.12 38.1)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "31852b82-f4af-48a2-813a-888a40f57b04")
+	)
+	(wire
+		(pts
 			(xy 186.69 96.52) (xy 186.69 97.79)
 		)
 		(stroke
@@ -4012,6 +4014,16 @@
 	)
 	(wire
 		(pts
+			(xy 181.61 121.92) (xy 186.69 121.92)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "863de082-e988-4b2e-b1a7-836092292a74")
+	)
+	(wire
+		(pts
 			(xy 109.22 86.36) (xy 109.22 83.82)
 		)
 		(stroke
@@ -4019,6 +4031,16 @@
 			(type default)
 		)
 		(uuid "88eda91b-403e-4957-ab7c-dfcb7bcc1f00")
+	)
+	(wire
+		(pts
+			(xy 195.58 46.99) (xy 198.12 46.99)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "9021dfb9-7f67-4af6-93f2-d3907c454c7d")
 	)
 	(wire
 		(pts
@@ -4142,6 +4164,16 @@
 	)
 	(wire
 		(pts
+			(xy 185.42 46.99) (xy 187.96 46.99)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "b4b71023-8f01-4df3-9f87-2195a369b1eb")
+	)
+	(wire
+		(pts
 			(xy 82.55 71.12) (xy 92.71 71.12)
 		)
 		(stroke
@@ -4149,6 +4181,16 @@
 			(type default)
 		)
 		(uuid "b56a4f0c-d459-42ca-9111-1bfcf18a1e85")
+	)
+	(wire
+		(pts
+			(xy 185.42 38.1) (xy 187.96 38.1)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "bef304ae-45ab-4b08-90f0-549af604f4a2")
 	)
 	(wire
 		(pts
@@ -4252,6 +4294,16 @@
 	)
 	(wire
 		(pts
+			(xy 181.61 124.46) (xy 186.69 124.46)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "f55fa6cb-dc44-4b38-acc3-a68f7ec0c9e8")
+	)
+	(wire
+		(pts
 			(xy 207.01 149.86) (xy 207.01 146.05)
 		)
 		(stroke
@@ -4279,6 +4331,16 @@
 			(justify left bottom)
 		)
 		(uuid "053592ed-3d79-4b58-a6d3-1109c5c1782d")
+	)
+	(label "Error"
+		(at 186.69 124.46 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "10d2ca76-8b97-4e8c-94eb-51cff0542d88")
 	)
 	(label "3V"
 		(at 128.27 34.29 180)
@@ -4309,6 +4371,26 @@
 			(justify left bottom)
 		)
 		(uuid "40395252-a34a-4da0-a8c7-5d5d5cf86f03")
+	)
+	(label "Heartbeat"
+		(at 186.69 121.92 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "4ee6a610-83a7-41d3-8090-be280c5d202f")
+	)
+	(label "Heartbeat"
+		(at 177.8 38.1 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "5c8b3ae8-7d84-4757-9aec-226f81228e33")
 	)
 	(label "3V"
 		(at 68.58 120.65 0)
@@ -4379,6 +4461,16 @@
 			(justify right bottom)
 		)
 		(uuid "b2c75e3c-de2a-4ebc-871f-677b19fc3d8d")
+	)
+	(label "Error"
+		(at 177.8 46.99 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "de39b363-d8e4-41a9-8743-8e99a076e856")
 	)
 	(label "SWDIO"
 		(at 181.61 73.66 0)
@@ -5563,6 +5655,168 @@
 		)
 	)
 	(symbol
+		(lib_id "OEM:R_100_0.1W_0603")
+		(at 191.77 38.1 270)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "438c5d61-3c11-44c1-a25f-df44b63165ad")
+		(property "Reference" "R4"
+			(at 191.77 31.75 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "R_100"
+			(at 191.77 34.29 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "OEM:R_0603_1608Metric"
+			(at 191.77 36.322 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" "https://www.mouser.com/datasheet/3/1099/1/SEI-RMCF_RMCP.pdf"
+			(at 191.77 38.1 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "RES 100 OHM 1% 1/10W 0603"
+			(at 191.77 38.1 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "MPN" "RMCF0603FT100R"
+			(at 191.77 38.1 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "2"
+			(uuid "59b39db8-5104-4dc8-9619-19e91258749c")
+		)
+		(pin "1"
+			(uuid "f2e29d84-5d80-4232-97a5-cce26285778b")
+		)
+		(instances
+			(project "puck"
+				(path "/e2718f9b-6234-40db-813e-f56ea86adbc0"
+					(reference "R4")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "OEM:D_LED_Amber_0805")
+		(at 181.61 38.1 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "44277f99-4efe-42b7-a1f2-43a5c27c37b8")
+		(property "Reference" "D4"
+			(at 170.942 34.544 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "D_Amber_LED"
+			(at 180.0225 34.29 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "OEM:D_0805_2012Metric"
+			(at 181.61 38.1 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" "https://www.mouser.com/catalog/specsheets/ltstc171aktliteon.pdf"
+			(at 181.61 38.1 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "LED ORANGE CLEAR SMD"
+			(at 181.61 38.1 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Sim.Pins" "1=K 2=A"
+			(at 181.61 38.1 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "MPN" " LTST-C171AKT "
+			(at 181.61 38.1 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "2"
+			(uuid "310b738d-5605-4e18-8822-51e6623b72c9")
+		)
+		(pin "1"
+			(uuid "5da6b92a-ab7e-48c5-8883-ca4410793d6d")
+		)
+		(instances
+			(project "puck"
+				(path "/e2718f9b-6234-40db-813e-f56ea86adbc0"
+					(reference "D4")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
 		(lib_id "OEM:C_30pF_50V_0603")
 		(at 190.5 154.94 0)
 		(unit 1)
@@ -5784,6 +6038,73 @@
 		)
 	)
 	(symbol
+		(lib_id "power:GND")
+		(at 198.12 38.1 90)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "5b20ee6e-23b8-4644-b86a-241eec344069")
+		(property "Reference" "#PWR014"
+			(at 204.47 38.1 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Value" "GND"
+			(at 201.93 38.0999 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Footprint" ""
+			(at 198.12 38.1 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 198.12 38.1 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
+			(at 198.12 38.1 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "9d972287-75ef-4568-bf24-55e9c5cd9622")
+		)
+		(instances
+			(project "puck"
+				(path "/e2718f9b-6234-40db-813e-f56ea86adbc0"
+					(reference "#PWR014")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
 		(lib_id "OEM:R_100_0.1W_0603")
 		(at 143.51 34.29 270)
 		(unit 1)
@@ -5940,6 +6261,83 @@
 			(project "puck"
 				(path "/e2718f9b-6234-40db-813e-f56ea86adbc0"
 					(reference "D3")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "OEM:R_100_0.1W_0603")
+		(at 191.77 46.99 270)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "763011d1-c97d-4c7a-999b-7924c7f0f0d0")
+		(property "Reference" "R5"
+			(at 191.77 40.64 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "R_100"
+			(at 191.77 43.18 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "OEM:R_0603_1608Metric"
+			(at 191.77 45.212 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" "https://www.mouser.com/datasheet/3/1099/1/SEI-RMCF_RMCP.pdf"
+			(at 191.77 46.99 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "RES 100 OHM 1% 1/10W 0603"
+			(at 191.77 46.99 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "MPN" "RMCF0603FT100R"
+			(at 191.77 46.99 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "2"
+			(uuid "2dceab28-e966-4826-aa3d-0162365dfa54")
+		)
+		(pin "1"
+			(uuid "46591ac2-b7f8-45df-bc2e-6e90c6aea7e8")
+		)
+		(instances
+			(project "puck"
+				(path "/e2718f9b-6234-40db-813e-f56ea86adbc0"
+					(reference "R5")
 					(unit 1)
 				)
 			)
@@ -6143,6 +6541,73 @@
 			(project "puck"
 				(path "/e2718f9b-6234-40db-813e-f56ea86adbc0"
 					(reference "J2")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 198.12 46.99 90)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "87722740-b533-42a6-9e6d-fe98004bd66c")
+		(property "Reference" "#PWR015"
+			(at 204.47 46.99 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Value" "GND"
+			(at 201.93 46.9899 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Footprint" ""
+			(at 198.12 46.99 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 198.12 46.99 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
+			(at 198.12 46.99 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "ab99a5f0-d9c0-4c94-92e4-1de53cd186bf")
+		)
+		(instances
+			(project "puck"
+				(path "/e2718f9b-6234-40db-813e-f56ea86adbc0"
+					(reference "#PWR015")
 					(unit 1)
 				)
 			)
@@ -6538,6 +7003,91 @@
 			(project "puck"
 				(path "/e2718f9b-6234-40db-813e-f56ea86adbc0"
 					(reference "U4")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "OEM:D_LED_Amber_0805")
+		(at 181.61 46.99 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "92cf5d8e-3594-43b4-9b24-992d6bfbe6ad")
+		(property "Reference" "D5"
+			(at 170.942 43.434 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "D_Amber_LED"
+			(at 180.0225 43.18 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "OEM:D_0805_2012Metric"
+			(at 181.61 46.99 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" "https://www.mouser.com/catalog/specsheets/ltstc171aktliteon.pdf"
+			(at 181.61 46.99 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "LED ORANGE CLEAR SMD"
+			(at 181.61 46.99 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Sim.Pins" "1=K 2=A"
+			(at 181.61 46.99 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "MPN" " LTST-C171AKT "
+			(at 181.61 46.99 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "2"
+			(uuid "c27f1bee-72dd-4a6c-8985-4b9abfccd3d2")
+		)
+		(pin "1"
+			(uuid "f768fe74-4154-409a-a496-397ef724312e")
+		)
+		(instances
+			(project "puck"
+				(path "/e2718f9b-6234-40db-813e-f56ea86adbc0"
+					(reference "D5")
 					(unit 1)
 				)
 			)
@@ -7949,7 +8499,7 @@
 				(justify right)
 			)
 		)
-		(property "Footprint" "battery_holder:BAT-SMD_CR2032_C9900016310"
+		(property "Footprint" "Battery:BatteryHolder_Keystone_2468_2xAAA"
 			(at 64.77 41.91 0)
 			(effects
 				(font
