@@ -8473,7 +8473,7 @@
 	)
 	(symbol
 		(lib_id "Battery Cell:CR2032电池座")
-		(at 64.77 49.53 180)
+		(at 64.77 49.53 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -8482,25 +8482,23 @@
 		(fields_autoplaced yes)
 		(uuid "f3d75dde-3249-4c13-a6fb-226391caa145")
 		(property "Reference" "U2"
-			(at 63.4999 45.72 90)
+			(at 64.77 43.18 0)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				(justify right)
 			)
 		)
 		(property "Value" "CR2032电池座"
-			(at 66.0399 45.72 90)
+			(at 64.77 45.72 0)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				(justify right)
 			)
 		)
 		(property "Footprint" "Battery:BatteryHolder_Keystone_2468_2xAAA"
-			(at 64.77 41.91 0)
+			(at 64.77 57.15 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -8509,7 +8507,7 @@
 			)
 		)
 		(property "Datasheet" "https://www.lcsc.com/datasheet/C9900016310.pdf"
-			(at 64.77 39.37 0)
+			(at 64.77 59.69 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -8527,7 +8525,7 @@
 			)
 		)
 		(property "MPN" "CR2032电池座"
-			(at 64.77 36.83 0)
+			(at 64.77 62.23 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -8536,7 +8534,7 @@
 			)
 		)
 		(property "LCSC Part" "C9900016310"
-			(at 64.77 34.29 0)
+			(at 64.77 64.77 0)
 			(effects
 				(font
 					(size 1.27 1.27)
