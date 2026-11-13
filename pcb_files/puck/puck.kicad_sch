@@ -3893,9 +3893,9 @@
 			(embedded_fonts no)
 		)
 	)
-	(text "Pull up resistor"
+	(text "Pull down resistor"
 		(exclude_from_sim no)
-		(at 199.39 133.604 0)
+		(at 200.406 133.604 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -3976,10 +3976,6 @@
 	(no_connect
 		(at 181.61 132.08)
 		(uuid "5d3b9a3a-6cdb-4b0c-9011-31eb73583b52")
-	)
-	(no_connect
-		(at 251.46 132.08)
-		(uuid "6ce1ce5d-4f7a-4af0-9164-c242e7e84d27")
 	)
 	(no_connect
 		(at 181.61 88.9)
@@ -4680,16 +4676,6 @@
 			(justify right bottom)
 		)
 		(uuid "5c8b3ae8-7d84-4757-9aec-226f81228e33")
-	)
-	(label "3V"
-		(at 194.31 137.16 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "5d65b2f8-4564-461c-8206-ecaec37d56ee")
 	)
 	(label "3V"
 		(at 73.66 71.12 0)
@@ -6326,6 +6312,73 @@
 			(project "puck"
 				(path "/e2718f9b-6234-40db-813e-f56ea86adbc0"
 					(reference "D3")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 194.31 137.16 90)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "6c160f91-cb90-4957-8cdc-227877b01bc3")
+		(property "Reference" "#PWR017"
+			(at 200.66 137.16 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Value" "GND"
+			(at 198.12 137.1599 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Footprint" ""
+			(at 194.31 137.16 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 194.31 137.16 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
+			(at 194.31 137.16 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "e067eb4f-bcb5-4ebc-879d-363a9d420f66")
+		)
+		(instances
+			(project "puck"
+				(path "/e2718f9b-6234-40db-813e-f56ea86adbc0"
+					(reference "#PWR017")
 					(unit 1)
 				)
 			)
