@@ -9404,36 +9404,39 @@
 	)
 	(gr_text "3V"
 		(at 143.4 56.8 0)
-		(layer "F.SilkS")
+		(layer "F.SilkS" knockout)
 		(uuid "49025599-0cb1-4c9a-ae7d-1d0b0168aaf3")
 		(effects
 			(font
 				(size 1 1)
-				(thickness 0.1)
+				(thickness 0.2)
+				(bold yes)
 			)
 			(justify left bottom)
 		)
 	)
 	(gr_text "Error"
 		(at 148.6 56.8 0)
-		(layer "F.SilkS")
+		(layer "F.SilkS" knockout)
 		(uuid "69d55451-989e-4cdc-ba0f-4c4932738022")
 		(effects
 			(font
 				(size 1 1)
-				(thickness 0.1)
+				(thickness 0.2)
+				(bold yes)
 			)
 			(justify left bottom)
 		)
 	)
 	(gr_text "Heartbeat"
 		(at 153.2 56.8 0)
-		(layer "F.SilkS")
+		(layer "F.SilkS" knockout)
 		(uuid "eda4356a-f5f4-4e9c-9bb6-99319a970118")
 		(effects
 			(font
 				(size 1 1)
-				(thickness 0.1)
+				(thickness 0.2)
+				(bold yes)
 			)
 			(justify left bottom)
 		)
@@ -9447,13 +9450,14 @@
 		(effects
 			(font
 				(size 1 1)
-				(thickness 0.1)
+				(thickness 0.2)
+				(bold yes)
 			)
 			(justify left top)
 		)
 		(border yes)
 		(stroke
-			(width 0.1)
+			(width 0.2)
 			(type solid)
 		)
 	)
@@ -9466,12 +9470,13 @@
 		(effects
 			(font
 				(size 1 1)
-				(thickness 0.1)
+				(thickness 0.2)
+				(bold yes)
 			)
 		)
 		(border yes)
 		(stroke
-			(width 0.1)
+			(width 0.2)
 			(type solid)
 		)
 	)
@@ -9484,12 +9489,13 @@
 		(effects
 			(font
 				(size 1 1)
-				(thickness 0.1)
+				(thickness 0.2)
+				(bold yes)
 			)
 		)
 		(border yes)
 		(stroke
-			(width 0.1)
+			(width 0.2)
 			(type solid)
 		)
 	)
@@ -9502,12 +9508,13 @@
 		(effects
 			(font
 				(size 1 1)
-				(thickness 0.1)
+				(thickness 0.2)
+				(bold yes)
 			)
 		)
 		(border yes)
 		(stroke
-			(width 0.1)
+			(width 0.2)
 			(type solid)
 		)
 	)
@@ -9520,12 +9527,13 @@
 		(effects
 			(font
 				(size 1 1)
-				(thickness 0.1)
+				(thickness 0.2)
+				(bold yes)
 			)
 		)
 		(border yes)
 		(stroke
-			(width 0.1)
+			(width 0.2)
 			(type solid)
 		)
 	)
@@ -9538,12 +9546,13 @@
 		(effects
 			(font
 				(size 1 1)
-				(thickness 0.1)
+				(thickness 0.2)
+				(bold yes)
 			)
 		)
 		(border yes)
 		(stroke
-			(width 0.1)
+			(width 0.2)
 			(type solid)
 		)
 	)
@@ -9556,12 +9565,13 @@
 		(effects
 			(font
 				(size 1 1)
-				(thickness 0.1)
+				(thickness 0.2)
+				(bold yes)
 			)
 		)
 		(border yes)
 		(stroke
-			(width 0.1)
+			(width 0.2)
 			(type solid)
 		)
 	)
@@ -9574,12 +9584,13 @@
 		(effects
 			(font
 				(size 1 1)
-				(thickness 0.1)
+				(thickness 0.2)
+				(bold yes)
 			)
 		)
 		(border yes)
 		(stroke
-			(width 0.1)
+			(width 0.2)
 			(type solid)
 		)
 	)
@@ -9592,12 +9603,13 @@
 		(effects
 			(font
 				(size 1 1)
-				(thickness 0.1)
+				(thickness 0.2)
+				(bold yes)
 			)
 		)
 		(border yes)
 		(stroke
-			(width 0.1)
+			(width 0.2)
 			(type solid)
 		)
 	)
@@ -9610,12 +9622,13 @@
 		(effects
 			(font
 				(size 1 1)
-				(thickness 0.1)
+				(thickness 0.2)
+				(bold yes)
 			)
 		)
 		(border yes)
 		(stroke
-			(width 0.1)
+			(width 0.2)
 			(type solid)
 		)
 	)
