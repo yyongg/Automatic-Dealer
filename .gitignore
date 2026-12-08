@@ -22,6 +22,11 @@ fp-info-cache
 *.kicad_prl
 kbplacer.log
 
+# KiCad plot output left in a board's folder (the copy to keep lives in order_files/)
+pcb_files/*/*.gbr
+pcb_files/*/*.drl
+pcb_files/*/*.gbrjob
+
 # STM32CubeIDE / Eclipse build output
 Debug/
 Release/
