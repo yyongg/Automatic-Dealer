@@ -59,6 +59,12 @@ void Error_Handler(void);
 /* Private defines -----------------------------------------------------------*/
 
 /* USER CODE BEGIN Private defines */
+/* MCU-controlled LEDs on the puck PCB, both active high (anode on the pin, 200R to GND).
+   D3 (green) is a power LED wired straight to 3V, so it is not driven by firmware. */
+#define HEARTBEAT_LED_PORT  GPIOA
+#define HEARTBEAT_LED_PIN   GPIO_PIN_15   /* D4 amber, PA15, pin 25 */
+#define ERROR_LED_PORT      GPIOB
+#define ERROR_LED_PIN       GPIO_PIN_3    /* D5 amber, PB3, pin 26 */
 
 /* USER CODE END Private defines */
 

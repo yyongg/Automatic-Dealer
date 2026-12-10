@@ -17,9 +17,9 @@ import time
 import cv2
 import numpy as np
 
-import recognition as rec
-from camera import open_camera
-from sensor import open_sensor
+import firmware.camera.recognition as rec
+from firmware.camera.camera import open_camera
+from firmware.camera.sensor import open_sensor
 
 
 def frames(cfg, camera, sensor, status=None):

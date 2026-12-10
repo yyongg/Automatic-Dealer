@@ -41,6 +41,11 @@ Release/
 *.hex
 .metadata/
 *.launch
+# Debug-session OpenOCD config, regenerated from the launch config
+* Debug.cfg
+* Release.cfg
+# Per-workspace IDE prefs
+stm32cubeide.project.prefs
 
 # Arduino build output
 build/

@@ -21,8 +21,8 @@
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
-#include <stdio.h>
-#include <string.h>
+#include "transmitter.h"
+#include "led_blink.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -32,9 +32,13 @@
 
 /* Private define ------------------------------------------------------------*/
 /* USER CODE BEGIN PD */
-#define RF_BAUD  115200               /* RYLR998 default UART baud rate */
-#define RF_DEST  0                    /* LoRa destination address, 0 = broadcast to all */
-#define LED_PIN  GPIO_PIN_15          /* PA15 = "Heartbeat" LED (pin 25) */
+/* Which program to run. Set APP_MODE to one of these, rebuild and flash:
+     APP_TRANSMITTER  buttons send "button N pressed" over LoRa  (transmitter.c)
+     APP_LED_BLINK    PCB test, cycles every LED                 (led_blink.c) */
+#define APP_TRANSMITTER  1
+#define APP_LED_BLINK    2
+
+#define APP_MODE         APP_LED_BLINK
 /* USER CODE END PD */
 
 /* Private macro -------------------------------------------------------------*/
@@ -45,16 +49,13 @@
 /* Private variables ---------------------------------------------------------*/
 
 /* USER CODE BEGIN PV */
-/* Buttons 1-4 on PA1-PA4 (pins 6-9), active low (press shorts to GND) */
-static const uint16_t button_pins[4] = {GPIO_PIN_1, GPIO_PIN_2, GPIO_PIN_3, GPIO_PIN_4};
+
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/
 void SystemClock_Config(void);
 /* USER CODE BEGIN PFP */
-static void Pins_Init(void);
-static void RF_Init(void);
-static void RF_Send(const char *msg);
+
 /* USER CODE END PFP */
 
 /* Private user code ---------------------------------------------------------*/
@@ -91,31 +92,20 @@ int main(void)
 
   /* Initialize all configured peripherals */
   /* USER CODE BEGIN 2 */
-  Pins_Init();
-  RF_Init();
-
-  uint8_t was_pressed[4] = {0};
-  char msg[] = "button X pressed";
+  /* Each program sets up its own pins and loops forever */
+#if APP_MODE == APP_TRANSMITTER
+  Transmitter_Run();
+#elif APP_MODE == APP_LED_BLINK
+  LedBlink_Run();
+#else
+#error "APP_MODE must be APP_TRANSMITTER or APP_LED_BLINK"
+#endif
   /* USER CODE END 2 */
 
   /* Infinite loop */
   /* USER CODE BEGIN WHILE */
   while (1)
   {
-    for (int i = 0; i < 4; i++)
-    {
-      uint8_t pressed = (HAL_GPIO_ReadPin(GPIOA, button_pins[i]) == GPIO_PIN_RESET);
-
-      if (pressed && !was_pressed[i])   /* send once per press */
-      {
-        msg[7] = '1' + i;
-        HAL_GPIO_WritePin(GPIOA, LED_PIN, GPIO_PIN_SET);
-        RF_Send(msg);
-        HAL_GPIO_WritePin(GPIOA, LED_PIN, GPIO_PIN_RESET);
-      }
-      was_pressed[i] = pressed;
-    }
-    HAL_Delay(20);                      /* polling interval doubles as debounce */
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
@@ -164,62 +154,7 @@ void SystemClock_Config(void)
 }
 
 /* USER CODE BEGIN 4 */
-/* Buttons as inputs with pull-ups, Heartbeat LED as output (PA9 is set up in RF_Init) */
-static void Pins_Init(void)
-{
-  GPIO_InitTypeDef g = {0};
-  __HAL_RCC_GPIOA_CLK_ENABLE();
 
-  g.Pin  = GPIO_PIN_1 | GPIO_PIN_2 | GPIO_PIN_3 | GPIO_PIN_4;
-  g.Mode = GPIO_MODE_INPUT;
-  g.Pull = GPIO_PULLUP;
-  HAL_GPIO_Init(GPIOA, &g);
-
-  g.Pin   = LED_PIN;
-  g.Mode  = GPIO_MODE_OUTPUT_PP;
-  g.Pull  = GPIO_NOPULL;
-  g.Speed = GPIO_SPEED_FREQ_LOW;
-  HAL_GPIO_Init(GPIOA, &g);
-}
-
-/* USART1 transmit-only, 8N1, RF_BAUD. Set up directly via registers (UART HAL isn't in this project).
-   Only TX is used: PA9 (pin 19) -> module RXD. The board's other RF pin is PA8 (pin 18), which
-   has no UART RX function, so the module's replies (+OK / +ERR) are not read. */
-static void RF_Init(void)
-{
-  __HAL_RCC_USART1_CLK_ENABLE();
-  USART1->BRR = (HAL_RCC_GetPCLK2Freq() + RF_BAUD / 2) / RF_BAUD;
-  USART1->CR1 = USART_CR1_TE | USART_CR1_UE;  /* TX now idles high */
-
-  /* Hand PA9 to USART1 only after it is enabled, so the line goes straight to idle-high.
-     Muxing it first lets the pin sit low briefly, which the module can read as a garbage
-     byte that corrupts the first AT+SEND after power-up. */
-  GPIO_InitTypeDef g = {0};
-  g.Pin       = GPIO_PIN_9;
-  g.Mode      = GPIO_MODE_AF_PP;
-  g.Pull      = GPIO_PULLUP;
-  g.Speed     = GPIO_SPEED_FREQ_LOW;
-  g.Alternate = GPIO_AF7_USART1;
-  HAL_GPIO_Init(GPIOA, &g);
-}
-
-/* Send msg over LoRa with the RYLR998 command: AT+SEND=<address>,<length>,<data> */
-static void RF_Send(const char *msg)
-{
-  char cmd[64];
-  int n = snprintf(cmd, sizeof cmd, "AT+SEND=%d,%d,%s\r\n", RF_DEST, (int)strlen(msg), msg);
-
-  for (int i = 0; i < n; i++)
-  {
-    while (!(USART1->ISR & USART_ISR_TXE)) {}
-    USART1->TDR = cmd[i];
-  }
-  while (!(USART1->ISR & USART_ISR_TC)) {}
-
-  /* Give the radio time to finish sending over the air (~200 ms at default
-     settings) so a quick second press doesn't arrive while it's still busy */
-  HAL_Delay(300);
-}
 /* USER CODE END 4 */
 
 /**
