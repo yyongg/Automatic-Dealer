@@ -1,4 +1,8 @@
-"""Raspberry Pi poker chip tracker with a four-button Tkinter UI."""
+"""Raspberry Pi poker chip tracker with a four-button Tkinter UI.
+
+Players act from their own pucks over LoRa (see rf_receiver.py for the radio
+protocol). Run with --rf to listen on /dev/serial0.
+"""
 
 from dataclasses import dataclass
 
@@ -28,6 +32,7 @@ class PokerTable:
         ]
         self.dealer = player_count - 1
         self.hand = 0
+        self.notice = ""  # Feedback for the last puck press, shown under the display.
         self.new_hand()
 
     def new_hand(self):
@@ -174,6 +179,92 @@ class PokerTable:
             else:
                 self.finish_action(action)
 
+    def puck(self, seat, action):
+        """Apply a press of `action` (CALL, RAISE, FOLD or DEAL) from the puck at `seat`.
+
+        Betting presses only count from the seat whose turn it is. Returns True
+        when a card should be dealt to `seat`; the caller drives the dealer.
+        """
+        self.notice = ""
+        if not 0 <= seat < len(self.players):
+            self.notice = f"Puck {seat} has no seat ({len(self.players)} players)"
+            return False
+        player = self.players[seat]
+
+        if action == "DEAL":
+            if player.folded:
+                self.notice = f"{player.name} is out of this hand"
+                return False
+            self.notice = f"Dealing a card to {player.name}"
+            return True
+
+        # A puck press closes the stack viewer, then counts as normal.
+        if self.mode == "stacks":
+            self.mode = self.return_mode
+
+        if self.mode == "done":
+            if action == "CALL":
+                self.press("ok")
+        elif self.mode == "winner":
+            # The winner claims the pot; another player then has to agree.
+            if player.folded:
+                self.notice = f"{player.name} folded and cannot win this pot"
+            elif action == "CALL":
+                self.choice = self.active.index(seat)
+                self.mode = "confirm_winner"
+        elif self.mode == "confirm_winner":
+            claimant = self.players[self.active[self.choice]]
+            if player.folded:
+                self.notice = "Only players still in the hand can confirm"
+            elif action == "FOLD":
+                self.mode = "winner"
+                self.notice = f"{player.name} rejected {claimant.name}'s claim"
+            elif action == "CALL" and player is claimant:
+                self.notice = "Another player must agree"
+            elif action == "CALL":
+                self.press("ok")
+        elif seat != self.turn:
+            self.notice = f"Not your turn, {player.name}: {self.players[self.turn].name} to act"
+        elif self.mode == "amount":
+            if action == "CALL":
+                self.press("ok")
+            elif action == "RAISE":
+                self.press("right")
+            elif self.amount > self.target + self.min_raise:
+                self.press("left")
+            else:
+                self.press("back")  # FOLD at the minimum backs out of the bet.
+        elif self.mode == "confirm_fold":
+            self.press("ok" if action == "FOLD" else "back")
+        else:
+            options = self.actions()
+            wanted = {"CALL": options[0], "RAISE": "Raise" if self.target else "Bet",
+                      "FOLD": "Fold"}[action]
+            if wanted not in options:
+                self.notice = f"Cannot {wanted.lower()}: someone has too few chips"
+                return False
+            self.choice = options.index(wanted)
+            self.press("ok")
+        return False
+
+    def puck_help(self):
+        """One line telling players what their puck buttons do right now."""
+        mode = self.return_mode if self.mode == "stacks" else self.mode
+        if mode == "done":
+            return "Puck: 1 Next hand    4 Card"
+        if mode == "winner":
+            return "Showdown: the winner presses 1 to claim the pot"
+        if mode == "confirm_winner":
+            return "Another player in the hand: 1 Agree    3 Reject"
+        name = self.players[self.turn].name
+        if mode == "amount":
+            return f"{name}'s puck: 1 Confirm    2 +{BET_STEP}    3 -{BET_STEP} / Cancel"
+        if mode == "confirm_fold":
+            return f"{name}'s puck: 3 Fold    1 or 2 Cancel"
+        options = self.actions()
+        raise_text = f"    2 {options[1]}" if options[1] in ("Bet", "Raise") else ""
+        return f"{name}'s puck: 1 {options[0]}{raise_text}    3 Fold    4 Card"
+
     def show_stacks(self):
         self.return_mode = self.mode
         self.stack_page = self.turn
@@ -270,6 +361,14 @@ def bind_tap_and_hold(button, events, tap, hold, log=lambda message: None):
     return poll
 
 
+def deal_card(seat, log=print):
+    """Hook for the dealer: turn the chassis toward `seat` and fire one card.
+
+    The motor sequence is not wired into this app yet, so this only logs.
+    """
+    log(f"Deal a card to seat {seat} (dealer not connected)")
+
+
 def main():
     import argparse
     import tkinter as tk
@@ -286,6 +385,11 @@ def main():
     gpio_mode.add_argument("--gpio", type=int, nargs=4,
                         metavar=("LEFT", "RIGHT", "OK", "BACK"),
                         help="Optional BCM GPIO pins for four active-low buttons")
+    parser.add_argument("--rf", nargs="?", const="/dev/serial0", metavar="PORT",
+                        help="Take player puck presses from an RYLR998 on PORT "
+                             "(default /dev/serial0)")
+    parser.add_argument("--debug-rf", action="store_true",
+                        help="Print every message from the RF module")
     args = parser.parse_args()
     if args.gpio and len(set(args.gpio)) != 4:
         parser.error("Use a different GPIO pin for each button")
@@ -293,6 +397,21 @@ def main():
     def debug(message):
         if args.debug_gpio:
             print(f"[GPIO] {message}", flush=True)
+
+    def rf_debug(message):
+        if args.debug_rf:
+            print(f"[RF] {message}", flush=True)
+
+    puck_events = SimpleQueue()
+    receiver = None
+    if args.rf:
+        try:
+            from rf_receiver import RfReceiver
+            receiver = RfReceiver(puck_events, args.rf, log=rf_debug)
+        except ImportError:
+            parser.error("--rf needs pyserial: sudo apt install python3-serial")
+        except OSError as error:  # serial.SerialException is an OSError
+            parser.error(f"Cannot open RF module on {args.rf}: {error}")
 
     if pins:
         debug(f"Opening BCM pins {pins}")
@@ -386,7 +505,21 @@ def main():
             elif action == "ok":
                 start_game()
             return
+        table.notice = ""
         table.press(action)
+        refresh_game()
+
+    def puck_press(event):
+        rf_debug(f"Applying puck{event.puck} {event.action} in "
+                 f"{table.mode if table else 'setup'} mode")
+        if table is None:
+            # Setup screen: any puck can change the player count and start.
+            action = {"FOLD": "left", "RAISE": "right", "CALL": "ok"}.get(event.action)
+            if action:
+                press(action)
+            return
+        if table.puck(event.puck, event.action):
+            deal_card(event.puck, log=lambda message: print(f"[DEAL] {message}", flush=True))
         refresh_game()
 
     def build_game():
@@ -419,9 +552,17 @@ def main():
             label.grid(row=row, column=0, sticky="nsew")
             row_labels.append(label)
 
+        puck_status = None
+        if receiver is not None:
+            puck_status = tk.Label(panel, bg="#101b19", font=("Sans", 13, "bold"))
+            puck_status.grid(row=3, column=0, pady=(6, 0))
+
         def refresh():
             for label, line in zip(row_labels, table.lines()):
                 label.configure(text=line)
+            if puck_status is not None:
+                puck_status.configure(text=table.notice or table.puck_help(),
+                                      fg="#ffb4a8" if table.notice else "#f4cb73")
             for seat, (player, label) in enumerate(zip(table.players, seat_labels)):
                 acting = seat == table.turn and table.mode in (
                     "play", "amount", "confirm_fold"
@@ -449,7 +590,7 @@ def main():
         if args.two_buttons:
             tk.Label(panel, text="GPIO 17: Next / hold Previous     GPIO 27: OK / hold Back",
                      bg="#101b19", fg="#f3f6f0", font=("Sans", 11)).grid(
-                         row=3, column=0, pady=(6, 0))
+                         row=4, column=0, pady=(6, 0))
         return refresh
 
     def keyboard_action(event, action):
@@ -469,7 +610,8 @@ def main():
     button_polls = []
     events = SimpleQueue()
 
-    def poll_gpio():
+    def poll_inputs():
+        # GPIO callbacks and the RF thread only queue events; Tkinter applies them here.
         for poll in button_polls:
             poll()
         try:
@@ -478,7 +620,13 @@ def main():
                 debug(f"Tkinter applying {action} in {table.mode if table else 'setup'} mode")
                 press(action)
         except Empty:
-            root.after(20, poll_gpio)
+            pass
+        try:
+            while True:
+                puck_press(puck_events.get_nowait())
+        except Empty:
+            pass
+        root.after(20, poll_inputs)
 
     try:
         if pins:
@@ -499,9 +647,12 @@ def main():
             else:
                 for button, action in zip(gpio_buttons, actions):
                     button.when_pressed = lambda a=action: events.put(a)
-            root.after(20, poll_gpio)
+        if pins or receiver is not None:
+            root.after(20, poll_inputs)
         root.mainloop()
     finally:
+        if receiver is not None:
+            receiver.close()
         for button in gpio_buttons:
             button.close()
 
