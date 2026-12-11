@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The House: Automatic Card Shuffler and Dealer</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+  <h1>The House</h1>
+  <p>An automatic card shuffler and dealer. PIE, Fall 2026.</p>
+  <nav>
+    <a href="#overview">Overview</a> |
+    <a href="#demo">Demo</a> |
+    <a href="#system">System</a> |
+    <a href="#mechanical">Mechanical</a> |
+    <a href="#electrical">Electrical</a> |
+    <a href="#software">Software</a> |
+    <a href="#process">Process</a> |
+    <a href="#bom">BOM</a> |
+    <a href="#team">Team</a>
+  </nav>
+</header>
+
+<main>
+
+<!-- ============================== OVERVIEW ============================== -->
+<section id="overview">
+  <h2>Overview</h2>
+  <figure>
+    <img src="media/IMG_7670.jpg" alt="Front view of the machine: lift tower, roller shuffler, and dealing wheel on a laser-cut base">
+    <figcaption>The machine in progress. TODO: replace with a photo of the finished build.</figcaption>
+  </figure>
+  <p>
+    The House shuffles a deck, keeps track of the order of every card, and deals cards to
+    players around the table. Each player holds a small wireless "puck" with buttons to
+    request a card or bet. The machine turns toward that player and launches a card.
+  </p>
+  <p>TODO: One or two more sentences on the goal of the project and what we got working.</p>
+</section>
+
+<!-- ============================== DEMO ============================== -->
+<section id="demo">
+  <h2>Demo</h2>
+  <div class="placeholder">TODO: demo video (embed or link)</div>
+</section>
+
+<!-- ============================== SYSTEM ============================== -->
+<section id="system">
+  <h2>How it works</h2>
+  <ol>
+    <li><b>Shuffle.</b> The deck is split into two halves. Two rubber rollers feed 1 to 3 cards at a time (chosen at random) from each half into a basin, face up.</li>
+    <li><b>Read.</b> As each card falls, an IR sensor sees it pass and triggers a camera. The photos are processed after the whole deck is shuffled, so the machine knows the full deck order.</li>
+    <li><b>Sort and lift.</b> Cards are moved into bins and up the lift. Because the deck order is known, the bins can rearrange the deck into any order we want.</li>
+    <li><b>Find the player.</b> Each player has an RF puck. The machine uses it to identify the player and work out which way to turn.</li>
+    <li><b>Deal.</b> The housing rotates toward the player and a spinning wheel launches the card.</li>
+  </ol>
+  <div class="placeholder">TODO: system diagram (block diagram of the subsystems and how data/cards flow between them)</div>
+</section>
+
+<!-- ============================== MECHANICAL ============================== -->
+<section id="mechanical">
+  <h2>Mechanical</h2>
+
+  <h3>Card dispenser</h3>
+  <p>TODO: How the dispenser feeds one card at a time at a steady rate.</p>
+  <div class="placeholder">TODO: photo / CAD</div>
+
+  <h3>Roller shuffler</h3>
+  <p>TODO: The two-roller design, how cards drop into the basin face up.</p>
+  <div class="placeholder">TODO: photo / CAD</div>
+
+  <h3>Scissor lift and card movers</h3>
+  <figure>
+    <img src="media/IMG_7671.jpg" alt="Side view of the lift tower with limit switches and the rack-and-pinion card pusher">
+    <figcaption>Lift tower with limit switches, and the rack-and-pinion card pusher.</figcaption>
+  </figure>
+  <p>TODO: How the lift, bins, and pushers move cards after shuffling.</p>
+
+  <h3>Rotating housing and dealer</h3>
+  <p>TODO: Turntable design and the card-launching wheel.</p>
+  <div class="placeholder">TODO: photo / CAD</div>
+
+  <p>CAD files: TODO (link to Onshape / exported files).</p>
+</section>
+
+<!-- ============================== ELECTRICAL ============================== -->
+<section id="electrical">
+  <h2>Electrical</h2>
+
+  <h3>Power and wiring</h3>
+  <p>TODO: Power budget for the motors, Raspberry Pi, and stepper drivers. Voltage rails and how they are supplied.</p>
+  <div class="placeholder">TODO: wiring schematic</div>
+
+  <h3>Player pucks</h3>
+  <p>
+    Each puck is a custom PCB built around an STM32G441 with buttons and an RF (LoRa) radio.
+    Pressing a button sends a command to the machine, for example "deal me one card".
+  </p>
+  <p>
+    We first planned to use ultrasonic transmitters on the pucks and two ultrasonic receivers on
+    the machine, finding a player's direction from the difference in arrival times. We switched to RF.
+    TODO: why we switched and how direction is found now.
+  </p>
+  <div class="placeholder">TODO: puck PCB render / photo / schematic</div>
+  <p>
+    PCB files: <a href="https://github.com/yyongg/Automatic-Dealer/tree/main/pcb_files/puck">pcb_files/puck</a>
+  </p>
+
+  <h3>Camera and IR sensor</h3>
+  <p>TODO: Camera and IR beam setup on the Raspberry Pi.</p>
+
+  <h3>LCD display</h3>
+  <p>TODO: The screen on The House and what it shows.</p>
+</section>
+
+<!-- ============================== SOFTWARE ============================== -->
+<section id="software">
+  <h2>Software and firmware</h2>
+
+  <h3>Motor control and sequencing</h3>
+  <p>TODO: How the steppers, servos, and DC motors are timed so cards drop alternately into the basin.</p>
+  <p>Code: <a href="https://github.com/yyongg/Automatic-Dealer/tree/main/firmware/motor_controlling">firmware/motor_controlling</a></p>
+
+  <h3>Card recognition</h3>
+  <p>TODO: How the camera identifies each card from the corner index (calibration, matching).</p>
+  <p>Code: <a href="https://github.com/yyongg/Automatic-Dealer/tree/main/firmware/camera">firmware/camera</a></p>
+
+  <h3>Sorting into a chosen order</h3>
+  <p>
+    Once the deck order is known, a radix sort uses the machine's 7 bins as buckets to put the
+    deck into any target order in a few passes.
+    TODO: a short worked example.
+  </p>
+  <p>Code: <a href="https://github.com/yyongg/Automatic-Dealer/tree/main/firmware/sorting_algorithm">firmware/sorting_algorithm</a></p>
+
+  <h3>Puck firmware</h3>
+  <p>TODO: Button handling and the RF message format.</p>
+  <p>Code: <a href="https://github.com/yyongg/Automatic-Dealer/tree/main/firmware/puck-transmitter">firmware/puck-transmitter</a></p>
+
+  <h3>LCD and game state</h3>
+  <p>TODO: The poker chip tracker UI.</p>
+  <p>Code: <a href="https://github.com/yyongg/Automatic-Dealer/tree/main/firmware/lcd_screen">firmware/lcd_screen</a></p>
+
+  <p>Full repository: <a href="https://github.com/yyongg/Automatic-Dealer">github.com/yyongg/Automatic-Dealer</a></p>
+</section>
+
+<!-- ============================== PROCESS ============================== -->
+<section id="process">
+  <h2>Process</h2>
+
+  <h3>Sprint 1</h3>
+  <p>TODO</p>
+
+  <h3>Sprint 2</h3>
+  <p>TODO</p>
+
+  <h3>Sprint 3</h3>
+  <p>TODO</p>
+
+  <h3>Final sprint</h3>
+  <p>TODO</p>
+
+  <h3>What we learned</h3>
+  <p>TODO</p>
+</section>
+
+<!-- ============================== BOM ============================== -->
+<section id="bom">
+  <h2>Bill of materials</h2>
+  <table>
+    <thead>
+      <tr><th>Item</th><th>Qty</th><th>Cost</th><th>Link</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Stepper motors</td><td>1</td><td>$10.83</td><td><a href="https://www.amazon.com/HiLetgo-Stepstick-Stepper-Printer-Compatible/dp/B07BND65C8">Amazon</a></td></tr>
+      <tr><td>O-rings</td><td>1</td><td>$5.30</td><td><a href="https://www.amazon.com/Assortment-Washers-Pressure-Plumbing-Connections/dp/B0DLL25SJ9">Amazon</a></td></tr>
+      <tr><td>NEMA 17 steppers (3-pack)</td><td>1</td><td>$32.97</td><td><a href="https://www.amazon.com/STEPPERONLINE-Stepper-Bipolar-Printer-Extruder/dp/B0B93J9QZY">Amazon</a></td></tr>
+      <tr><td>TODO: RF modules, puck PCBs, Raspberry Pi, camera, LCD, ...</td><td></td><td></td><td></td></tr>
+    </tbody>
+    <tfoot>
+      <tr><td><b>Total</b></td><td></td><td><b>TODO</b></td><td></td></tr>
+    </tfoot>
+  </table>
+</section>
+
+<!-- ============================== TEAM ============================== -->
+<section id="team">
+  <h2>Team</h2>
+  <ul>
+    <li>Yong: TODO role</li>
+    <li>Yixin: TODO role</li>
+    <li>TODO name: TODO role</li>
+    <li>TODO name: TODO role</li>
+  </ul>
+</section>
+
+</main>
+
+<footer>
+  <p>Olin College, Principles of Integrated Engineering, Fall 2026.</p>
+</footer>
+
+</body>
+</html>
