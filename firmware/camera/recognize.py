@@ -1,7 +1,7 @@
 """Recognizes the card in a photo by comparing it with the photos saved by train.py.
 
-The data folder holds box.json (the bounding box) and one image per training photo,
-cropped to the box and named <card>_<number>.png, e.g. 4H_0.png.
+The data folder holds box.json (the four corners of the bounding box) and one image per
+training photo, cropped to the box, straightened, and named <card>_<number>.png, e.g. 4H_0.png.
 """
 import json
 from functools import cache
@@ -21,15 +21,19 @@ TRIM = 0.2  # fraction cut off each edge of a training photo, so it can slide ar
 
 @cache  # read the file once
 def load_box():
-    """Return the bounding box chosen in train.py, as [x, y, width, height]."""
+    """Return the bounding box chosen in train.py, as four [x, y] corners in order around the box."""
     if not BOX_FILE.exists():
         raise SystemExit("No training data yet. Run train.py first.")
     return json.loads(BOX_FILE.read_text())
 
 
 def crop(photo, box):
-    x, y, w, h = box
-    return photo[y:y + h, x:x + w]
+    """Cut the four-cornered box out of the photo and straighten it into an upright rectangle."""
+    corners = np.array(box, np.float32)
+    top, right, bottom, left = np.linalg.norm(corners - np.roll(corners, -1, axis=0), axis=1)
+    w, h = round(max(top, bottom)), round(max(left, right))
+    rectangle = np.array([[0, 0], [w, 0], [w, h], [0, h]], np.float32)
+    return cv2.warpPerspective(photo, cv2.getPerspectiveTransform(corners, rectangle), (w, h))
 
 
 def shrink(image):

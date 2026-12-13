@@ -21,11 +21,10 @@ def start_over():
     box = None
     while box is None:
         input("Put any card in front of the camera and press Enter.")
-        print("In the window, drag a box around the rank and small suit in the card's corner, with a")
-        print("small gap around them. Leave out the large suit symbols. Then press Enter in the window.")
+        print("In the window, click the four corners of a box around the rank and small suit in the card's")
+        print("corner. Follow the card's slant, leave a small gap, and leave out the large suit symbols.")
+        print("Click in this order, as if reading the card: top left, top right, bottom right, bottom left.")
         box = choose_box(capture_photo())
-        if box is None:
-            print("No box chosen, or it was too small. Try again.")
     DATA.mkdir(exist_ok=True)
     for card in CARDS:
         for path in photos_of(card):
