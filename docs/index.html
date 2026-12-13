@@ -287,7 +287,7 @@
       <tr><td>Lift pusher</td><td>Continuous servo</td><td>22</td></tr>
       <tr><td>Slot roller</td><td>Continuous servo</td><td>10</td></tr>
       <tr><td>Dealing motor</td><td>H-bridge PWM, IN1, IN2</td><td>13, 5, 6</td></tr>
-      <tr><td>Card IR beam (camera trigger)</td><td>Digital input</td><td>17 (see <code>firmware/camera/config.json</code>)</td></tr>
+      <tr><td>Camera trigger (planned; triggered by hand for now)</td><td>Digital input</td><td>4</td></tr>
     </tbody>
   </table>
 
@@ -429,7 +429,7 @@
     <li>Raspberry Pi OS (TODO: version) with Python 3</li>
     <li><a href="https://gpiozero.readthedocs.io/">gpiozero</a> for motors, servos, and sensors (<code>sudo apt install python3-gpiozero</code>)</li>
     <li><a href="https://github.com/raspberrypi/picamera2">Picamera2</a> for the camera (<code>sudo apt install python3-picamera2</code>)</li>
-    <li>OpenCV (<code>opencv-python-headless</code>), NumPy, SciPy (<code>pip install -r requirements.txt</code>)</li>
+    <li>OpenCV (<code>opencv-python</code>), NumPy (<code>pip install -r requirements.txt</code>)</li>
     <li>Tkinter for the GUIs (included with Python on Raspberry Pi OS)</li>
   </ul>
   <p>Puck:</p>
