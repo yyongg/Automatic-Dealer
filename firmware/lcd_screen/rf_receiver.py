@@ -37,6 +37,15 @@ MAX_PUCKS = 8
 DEFAULT_PORT = "/dev/serial0"
 DEFAULT_BAUD = 115200  # RYLR998 factory default
 
+# Radio settings, sent to the module at every start-up. They must match the pucks:
+# rf_config in firmware/puck-transmitter/Core/Src/transmitter.c
+RADIO_CONFIG = (
+    "AT",  # just checks the module answers (+OK)
+    "AT+NETWORKID=18",
+    "AT+BAND=915000000",
+    "AT+PARAMETER=9,7,1,12",
+)
+
 _MESSAGE = re.compile(r"puck([0-7])[:\s]?([A-Za-z]+)")
 
 
@@ -105,14 +114,27 @@ class RfReceiver:
         self.serial = serial.Serial(port, baud, timeout=0.1)
         self._error = serial.SerialException
         self._stop = Event()
-        # "AT" just checks the module answers (+OK). The pucks broadcast to
-        # address 0, so this module's own address does not matter.
-        self.serial.write(b"AT\r\n")
         self.thread = Thread(target=self._run, name="rf-receiver", daemon=True)
         self.thread.start()
         log(f"Listening on {port} at {baud} baud")
 
+    def _configure(self):
+        """Send RADIO_CONFIG. The +OK replies are logged by _run.
+
+        The pucks broadcast to address 0, so this module's own address does
+        not matter and is left alone.
+        """
+        for command in RADIO_CONFIG:
+            self.serial.write(command.encode("ascii") + b"\r\n")
+            if self._stop.wait(0.2):  # the module takes one command at a time
+                return
+
     def _run(self):
+        try:
+            self._configure()
+        except (self._error, OSError) as error:
+            self.log(f"Serial error, receiver stopped: {error}")
+            return
         buffer = b""
         while not self._stop.is_set():
             try:

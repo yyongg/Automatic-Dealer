@@ -38,7 +38,7 @@
 #define APP_TRANSMITTER  1
 #define APP_LED_BLINK    2
 
-#define APP_MODE         APP_LED_BLINK
+#define APP_MODE         APP_TRANSMITTER
 /* USER CODE END PD */
 
 /* Private macro -------------------------------------------------------------*/

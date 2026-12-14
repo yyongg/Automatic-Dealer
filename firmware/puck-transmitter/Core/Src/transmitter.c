@@ -21,6 +21,16 @@
 #define RF_BAUD  115200               /* RYLR998 default UART baud rate */
 #define RF_DEST  0                    /* LoRa destination address, 0 = broadcast to all */
 
+/* Radio settings, sent to the module at every power-up. They must be the same on the
+   receiver: firmware/lcd_screen/rf_receiver.py (Pi) and
+   firmware/Puck tester code/transmitter_code (Arduino). */
+static const char *const rf_config[] = {
+  "AT\r\n",                          /* absorbs any garbage byte from power-up */
+  "AT+NETWORKID=18\r\n",
+  "AT+BAND=915000000\r\n",           /* Hz */
+  "AT+PARAMETER=9,7,1,12\r\n",       /* spreading factor, bandwidth, coding rate, preamble */
+};
+
 /* Seat this puck belongs to, 0-7 (puck 0 is Player 1). Change it before flashing
    each puck, or build with -DPUCK_ID=<n>. */
 #ifndef PUCK_ID
@@ -72,18 +82,34 @@ static void RF_Init(void)
   HAL_GPIO_Init(GPIOA, &g);
 }
 
+/* Send a complete AT command string to the module */
+static void RF_Write(const char *cmd)
+{
+  while (*cmd)
+  {
+    while (!(USART1->ISR & USART_ISR_TXE)) {}
+    USART1->TDR = (uint8_t)*cmd++;
+  }
+  while (!(USART1->ISR & USART_ISR_TC)) {}
+}
+
+/* Apply rf_config. The replies can't be read, so wait a fixed time after each command. */
+static void RF_Configure(void)
+{
+  HAL_Delay(500);                     /* let the module finish booting */
+  for (size_t i = 0; i < sizeof rf_config / sizeof rf_config[0]; i++)
+  {
+    RF_Write(rf_config[i]);
+    HAL_Delay(200);
+  }
+}
+
 /* Send msg over LoRa with the RYLR998 command: AT+SEND=<address>,<length>,<data> */
 static void RF_Send(const char *msg)
 {
   char cmd[64];
-  int n = snprintf(cmd, sizeof cmd, "AT+SEND=%d,%d,%s\r\n", RF_DEST, (int)strlen(msg), msg);
-
-  for (int i = 0; i < n; i++)
-  {
-    while (!(USART1->ISR & USART_ISR_TXE)) {}
-    USART1->TDR = cmd[i];
-  }
-  while (!(USART1->ISR & USART_ISR_TC)) {}
+  snprintf(cmd, sizeof cmd, "AT+SEND=%d,%d,%s\r\n", RF_DEST, (int)strlen(msg), msg);
+  RF_Write(cmd);
 
   /* Give the radio time to finish sending over the air (~200 ms at default
      settings) so a quick second press doesn't arrive while it's still busy */
@@ -94,6 +120,7 @@ void Transmitter_Run(void)
 {
   Pins_Init();
   RF_Init();
+  RF_Configure();
 
   uint8_t was_pressed[4] = {0};
   char msg[16];
