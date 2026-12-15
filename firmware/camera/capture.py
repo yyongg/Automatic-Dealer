@@ -4,9 +4,9 @@ from functools import cache
 # Exposure and white balance are fixed so that every photo looks the same.
 # If you change any of these, run train.py again.
 RESOLUTION = (1280, 720)
-EXPOSURE_US = 400  # raise this if the picture is too dark; lower it if a moving card is blurry
-GAIN = 4.0
-COLOUR_GAINS = (1.5, 1.5)  # red, blue
+EXPOSURE_US = 25786  # raise this if the picture is too dark; lower it if a moving card is blurry
+GAIN = 1.5
+COLOUR_GAINS = (2.5, 1.4)  # red, blue
 
 
 @cache  # start the camera once, on the first photo, then leave it running
