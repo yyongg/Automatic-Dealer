@@ -90,7 +90,15 @@ cd firmware/lcd_screen
 python3 test_puck_controls.py
 ```
 
-### Not done yet
+### Full machine
 
-Button 4 (`DEAL`) calls `deal_card(seat)` in `lcd.py`, which only prints a message for now.
-It still needs connecting to the motor sequence that turns the machine and fires a card.
+`lcd.py` only tracks chips. The program that also shuffles and deals is in
+[firmware/game](firmware/game/README.md). It runs on a simulated machine for now; the files that drive the
+real motors are blank until the hardware is calibrated.
+
+```
+cd firmware
+python3 -m game --simulate
+```
+
+There, Button 4 only asks for a card that failed to come out, and only until betting starts in that round.

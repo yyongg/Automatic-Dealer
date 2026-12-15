@@ -1,0 +1,11 @@
+"""Colours shared by every part of the screen."""
+
+BACKGROUND = "#101b19"
+PANEL = "#203a32"
+BUTTON = "#35544b"
+SEAT = "#2b4640"
+TEXT = "#f3f6f0"
+FADED = "#aabbb4"
+GOLD = "#f4cb73"
+WARNING = "#ffb4a8"
+STOP = "#b3261e"
