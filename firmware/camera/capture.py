@@ -7,22 +7,29 @@ RESOLUTION = (1280, 720)
 EXPOSURE_US = 25786  # raise this if the picture is too dark; lower it if a moving card is blurry
 GAIN = 1.5
 COLOUR_GAINS = (2.5, 1.4)  # red, blue
+# Focus, for cameras with autofocus (Camera Module 3): 1 / distance to the card in metres,
+# e.g. 10 = 10 cm. Cameras without autofocus ignore this; focus them by turning the lens.
+FOCUS = 12.0
 
 
 @cache  # start the camera once, on the first photo, then leave it running
 def start_camera():
-    from picamera2 import Picamera2  # only installed on the Pi
+    from libcamera import controls  # only installed on the Pi
+    from picamera2 import Picamera2
 
     camera = Picamera2()
     # Picamera2's "RGB888" gives arrays in blue-green-red order, which is what OpenCV uses.
     camera.configure(camera.create_video_configuration(main={"size": RESOLUTION, "format": "RGB888"}))
-    camera.set_controls({
+    settings = {
         "AeEnable": False,
         "AwbEnable": False,
         "ExposureTime": EXPOSURE_US,
         "AnalogueGain": GAIN,
         "ColourGains": COLOUR_GAINS,
-    })
+    }
+    if "LensPosition" in camera.camera_controls:  # the camera has autofocus: fix the focus instead
+        settings.update({"AfMode": controls.AfModeEnum.Manual, "LensPosition": FOCUS})
+    camera.set_controls(settings)
     camera.start()
     return camera
 
