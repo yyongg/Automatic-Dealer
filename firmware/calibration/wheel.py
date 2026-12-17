@@ -9,6 +9,7 @@ folder:
    type reverse (saved straight away).
 2. Power: throw 0.6 spins up, throws one card, and stops. Change the power until a card lands at a
    player's seat, then save player. Do the same for the board, then save board.
+   throw 0.6 5 keeps the weight down and feeds 5 cards in a row before lifting it.
 3. Timing: spinup 0.5 waits less for the wheel before each throw. Lower it until the first card
    falls short, go back up a step, and save spinup. clear works the same way for the wait after the
    feed, before the feeder goes back: too short and the card gets dragged back.
@@ -30,7 +31,7 @@ HELP = """\
   spin P        spin the wheel at power P (0 to 1) until stop
   stop          stop the wheel
   reverse       swap the wheel's direction (saved straight away)
-  throw P       spin up at power P, throw one card, then stop
+  throw P [N]   spin up at power P, weight down, feed N cards (default 1), weight up, stop
   spinup S      seconds to wait for the wheel before throwing
   clear S       seconds to wait after the feed before the feeder goes back
   save NAME     player or board: the last throw's power. spinup or clear: the current wait
@@ -79,17 +80,21 @@ class Wheel:
         self.weight.send(self.up_us)
         time.sleep(max(self.feed_seconds, self.weight_seconds))
 
-    def throw(self, power: float):
-        """The same steps as Launcher.launch_card in game/parts/launcher.py."""
+    def throw(self, power: float, cards: int = 1):
+        """The same steps as Launcher.launch_card in game/parts/launcher.py. With more than one card,
+        the weight stays down while the feeder sweeps once per card."""
         self.park()
         try:
             self.spin(power)
             time.sleep(self.spinup)
             self.weight.send(self.down_us)
             time.sleep(self.weight_seconds)  # the feeder starts only once the weight is down
-            glide(self.feeder, self.parked_us, self.fed_us, self.feed_seconds)
-            time.sleep(self.clear)
-            glide(self.feeder, self.fed_us, self.parked_us, self.feed_seconds)  # weight still down
+            for card in range(1, cards + 1):
+                if cards > 1:
+                    print(f"  card {card} of {cards}")
+                glide(self.feeder, self.parked_us, self.fed_us, self.feed_seconds)
+                time.sleep(self.clear)
+                glide(self.feeder, self.fed_us, self.parked_us, self.feed_seconds)  # weight still down
         finally:  # weight up last, then the wheel stops
             self.park()
             self.stop()
@@ -115,7 +120,9 @@ class Wheel:
         command, args = words[0], words[1:]
         power = lambda: number(args[0], 0, 1, "P")  # noqa: E731
         seconds = lambda: number(args[0], 0, 10, "S")  # noqa: E731
-        if command in ("spin", "throw", "spinup", "clear", "save") and len(args) != 1:
+        if command == "throw" and len(args) not in (1, 2):
+            raise ValueError("Type the power, and optionally how many cards: throw 0.6 5")
+        if command in ("spin", "spinup", "clear", "save") and len(args) != 1:
             raise ValueError(f"Type one number or name after {command}")
         if command == "spin":
             self.spin(power())
@@ -124,7 +131,8 @@ class Wheel:
         elif command == "reverse":
             self.reverse()
         elif command == "throw":
-            self.throw(power())
+            cards = int(number(args[1], 1, 52, "N")) if len(args) == 2 else 1
+            self.throw(power(), cards)
         elif command == "spinup":
             self.spinup = seconds()
         elif command == "clear":
