@@ -1,7 +1,12 @@
 """Raspberry Pi poker chip tracker with a four-button Tkinter UI.
 
 Players act from their own pucks over LoRa (see rf_receiver.py for the radio
-protocol). Run with --rf to listen on /dev/ttyAMA0.
+protocol). Puck N plays seat N. The radio on /dev/ttyAMA0 is opened by default;
+use --rf PORT for another port, or --no-rf to play without pucks.
+
+Raising from a puck: RAISE opens a prompt at the minimum raise. Then RAISE adds
+BET_STEP, FOLD takes BET_STEP off and CALL submits. Submitting a raise of 0
+cancels it.
 """
 
 from dataclasses import dataclass
@@ -140,12 +145,12 @@ class PokerTable:
                 self.mode = "winner"
         elif self.mode == "amount":
             if step:
-                self.amount = min(
-                    self.max_target,
-                    max(self.target + self.min_raise, self.amount + step * BET_STEP),
-                )
-            elif button == "back":
+                self.adjust_amount(step)
+            elif button == "back" or self.amount <= self.target:
+                # Submitting a raise of 0 backs out without acting.
                 self.mode = "play"
+                self.notice = f"{self.actions()[self.choice]} cancelled"
+                self.choice = 0
             else:
                 action = self.actions()[self.choice]
                 self.commit(self.turn, self.amount - self.players[self.turn].bet)
@@ -178,6 +183,25 @@ class PokerTable:
                 self.mode = "amount"
             else:
                 self.finish_action(action)
+
+    @property
+    def raise_by(self):
+        """How much the bet being chosen adds to the current bet (0 = cancel)."""
+        return self.amount - self.target
+
+    def adjust_amount(self, step):
+        """Move the bet being chosen up or down by one BET_STEP.
+
+        It stays between the minimum raise and what every player can match.
+        Lowering it from the minimum drops it to 0, which cancels on submit.
+        """
+        lowest = self.target + self.min_raise
+        if step > 0:
+            self.amount = max(lowest, min(self.max_target, self.amount + BET_STEP))
+        elif self.amount > lowest:
+            self.amount = max(lowest, self.amount - BET_STEP)
+        else:
+            self.amount = self.target
 
     def puck(self, seat, action):
         """Apply a press of `action` (CALL, RAISE, FOLD or DEAL) from the puck at `seat`.
@@ -226,14 +250,16 @@ class PokerTable:
         elif seat != self.turn:
             self.notice = f"Not your turn, {player.name}: {self.players[self.turn].name} to act"
         elif self.mode == "amount":
+            # RAISE adds a step, FOLD takes one off (it never folds the hand
+            # here, however often it is pressed), CALL submits the amount.
             if action == "CALL":
                 self.press("ok")
+            elif action == "RAISE" and self.amount >= self.max_target:
+                self.notice = f"{self.max_target} is the most every player can match"
             elif action == "RAISE":
                 self.press("right")
-            elif self.amount > self.target + self.min_raise:
-                self.press("left")
             else:
-                self.press("back")  # FOLD at the minimum backs out of the bet.
+                self.press("left")
         elif self.mode == "confirm_fold":
             self.press("ok" if action == "FOLD" else "back")
         else:
@@ -258,7 +284,9 @@ class PokerTable:
             return "Another player in the hand: 1 Agree    3 Reject"
         name = self.players[self.turn].name
         if mode == "amount":
-            return f"{name}'s puck: 1 Confirm    2 +{BET_STEP}    3 -{BET_STEP} / Cancel"
+            if self.raise_by <= 0:
+                return f"{name}'s puck: 1 Cancel    2 +{BET_STEP}"
+            return f"{name}'s puck: 2 +{BET_STEP}    3 -{BET_STEP}    1 Submit"
         if mode == "confirm_fold":
             return f"{name}'s puck: 3 Fold    1 or 2 Cancel"
         options = self.actions()
@@ -305,10 +333,19 @@ class PokerTable:
                 rows = ("Confirm winner", f"Award {self.pot} to {winner.name}?",
                         "", "OK Award   Back No")
         elif self.mode == "amount":
-            action = self.actions()[self.choice]
-            rows = (header, f"{player.name} {action} to {self.amount}",
-                    f"Pay {self.amount - player.bet}  Max {self.max_target}",
-                    "-/+  OK Set  Back")
+            # The raise prompt: RAISE adds, FOLD subtracts, CALL submits.
+            action = self.actions()[self.choice].lower()  # "bet" or "raise"
+            most = self.max_target - self.target
+            if self.raise_by <= 0:
+                rows = (header, f"{player.name}: no {action}",
+                        f"Lowest {action} is {self.min_raise}",
+                        f"CALL Cancel    RAISE +{BET_STEP}")
+            else:
+                pay = f"pay {self.amount - player.bet}"
+                pay = f"To {self.amount}, you {pay}" if self.target else f"You {pay}"
+                rows = (header, f"{player.name}: {action} by {self.raise_by}?",
+                        f"{pay}    Max {most}",
+                        f"RAISE +{BET_STEP}   FOLD -{BET_STEP}   CALL Submit")
         elif self.mode == "confirm_fold":
             rows = (header, f"Fold {player.name}?",
                     f"Stack {player.stack}", "OK Fold    Back No")
@@ -385,9 +422,15 @@ def main():
     gpio_mode.add_argument("--gpio", type=int, nargs=4,
                         metavar=("LEFT", "RIGHT", "OK", "BACK"),
                         help="Optional BCM GPIO pins for four active-low buttons")
-    parser.add_argument("--rf", nargs="?", const="/dev/ttyAMA0", metavar="PORT",
-                        help="Take player puck presses from an RYLR998 on PORT "
-                             "(default /dev/ttyAMA0)")
+    from rf_receiver import DEFAULT_PORT
+
+    rf_mode = parser.add_mutually_exclusive_group()
+    rf_mode.add_argument("--rf", nargs="?", const=DEFAULT_PORT, metavar="PORT",
+                         help="Serial port of the RYLR998 that receives the puck presses "
+                              f"(default {DEFAULT_PORT}). Pucks are on by default; giving "
+                              "--rf makes a missing radio an error instead of a warning.")
+    rf_mode.add_argument("--no-rf", action="store_true",
+                         help="Play without pucks (screen, keyboard and GPIO buttons only)")
     parser.add_argument("--debug-rf", action="store_true",
                         help="Print every message from the RF module")
     args = parser.parse_args()
@@ -404,14 +447,21 @@ def main():
 
     puck_events = SimpleQueue()
     receiver = None
-    if args.rf:
+    rf_problem = ""  # Why the pucks are not connected, shown on the game screen.
+    if not args.no_rf:
+        port = args.rf or DEFAULT_PORT
         try:
             from rf_receiver import RfReceiver
-            receiver = RfReceiver(puck_events, args.rf, log=rf_debug)
+            receiver = RfReceiver(puck_events, port, log=rf_debug)
         except ImportError:
-            parser.error("--rf needs pyserial: sudo apt install python3-serial")
+            rf_problem = "Pucks need pyserial: sudo apt install python3-serial"
         except OSError as error:  # serial.SerialException is an OSError
-            parser.error(f"Cannot open RF module on {args.rf}: {error}")
+            rf_problem = f"Cannot open the puck radio on {port}: {error}"
+        if rf_problem:
+            if args.rf:  # Asked for by name, so stop rather than play without pucks.
+                parser.error(rf_problem)
+            print(f"Warning: {rf_problem}. Playing without pucks (--no-rf hides this).",
+                  flush=True)
 
     if pins:
         debug(f"Opening BCM pins {pins}")
@@ -461,6 +511,12 @@ def main():
         names_frame.grid_columnconfigure(column, weight=1)
     error_text = tk.StringVar()
     tk.Label(setup, textvariable=error_text, bg="#101b19", fg="#ffb4a8").pack()
+    if receiver is not None:
+        tk.Label(setup, text="Any puck: RAISE / FOLD change the player count, CALL starts",
+                 bg="#101b19", fg="#f4cb73", font=("Sans", 12)).pack()
+    elif rf_problem:
+        tk.Label(setup, text=rf_problem, bg="#101b19", fg="#ffb4a8",
+                 font=("Sans", 12)).pack()
 
     def selected_count():
         try:
@@ -556,6 +612,9 @@ def main():
         if receiver is not None:
             puck_status = tk.Label(panel, bg="#101b19", font=("Sans", 13, "bold"))
             puck_status.grid(row=3, column=0, pady=(6, 0))
+        elif rf_problem:
+            tk.Label(panel, text=rf_problem, bg="#101b19", fg="#ffb4a8",
+                     font=("Sans", 11)).grid(row=3, column=0, pady=(6, 0))
 
         def refresh():
             for label, line in zip(row_labels, table.lines()):

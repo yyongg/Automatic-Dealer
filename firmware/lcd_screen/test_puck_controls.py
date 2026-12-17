@@ -50,12 +50,55 @@ def test_raise_with_steps_then_call():
     assert table.pot == 4 * BET_STEP and table.street == 1
 
 
-def test_fold_at_minimum_cancels_bet():
+def test_raise_prompt_shows_puck_controls():
+    table = PokerTable(2)
+    seat = table.turn
+    table.puck(seat, "CALL")  # Check, so the next player faces no bet...
+    table.puck(table.turn, "RAISE")  # ...and bets.
+    assert table.lines()[1].endswith(f"bet by {BET_STEP}?")
+    assert table.lines()[3] == f"RAISE +{BET_STEP}   FOLD -{BET_STEP}   CALL Submit"
+    table.puck(table.turn, "CALL")
+    table.puck(table.turn, "RAISE")  # Facing a bet, so this is a raise.
+    table.puck(table.turn, "RAISE")
+    assert table.raise_by == 2 * BET_STEP
+    assert table.lines()[1].endswith(f"raise by {2 * BET_STEP}?")
+    assert table.lines()[2].startswith(f"To {3 * BET_STEP}, you pay {3 * BET_STEP}")
+
+
+def test_fold_below_minimum_then_call_cancels_bet():
     table = PokerTable(2)
     seat = table.turn
     table.puck(seat, "RAISE")
-    table.puck(seat, "FOLD")
+    table.puck(seat, "FOLD")  # Below the minimum: raise by 0.
+    assert table.mode == "amount" and table.raise_by == 0
+    assert table.lines()[3].startswith("CALL Cancel")
+    table.puck(seat, "CALL")
     assert table.mode == "play" and table.pot == 0 and table.turn == seat
+    assert "cancelled" in table.notice
+
+
+def test_extra_fold_presses_never_fold_the_hand():
+    table = PokerTable(2)
+    seat = table.turn
+    table.puck(seat, "RAISE")
+    table.puck(seat, "RAISE")
+    for _ in range(6):
+        table.puck(seat, "FOLD")
+    assert table.mode == "amount" and table.raise_by == 0
+    assert not table.players[seat].folded
+    table.puck(seat, "RAISE")  # Back to the minimum.
+    assert table.raise_by == BET_STEP
+
+
+def test_raise_stops_at_what_everyone_can_match():
+    table = PokerTable(2)
+    seat = table.turn
+    table.players[1 - seat].stack = 3 * BET_STEP
+    for _ in range(5):
+        table.puck(seat, "RAISE")
+    assert table.amount == 3 * BET_STEP and "most every player" in table.notice
+    table.puck(seat, "CALL")
+    assert table.players[seat].stack == STARTING_STACK - 3 * BET_STEP
 
 
 def test_fold_needs_second_press():

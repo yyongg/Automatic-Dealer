@@ -8,12 +8,15 @@ applies it.
 
 ### Buttons
 
-| Button | Message | On your turn | While choosing a bet amount | After pressing Fold once |
+| Button | Message | On your turn | In the raise prompt | After pressing Fold once |
 |---|---|---|---|---|
-| 1 | `CALL` | Check, or call if there is a bet | Confirm the amount | Cancel |
-| 2 | `RAISE` | Bet or raise, starting at the minimum | +10 | Cancel |
-| 3 | `FOLD` | Fold (asks to confirm) | −10, or cancel at the minimum | Confirm the fold |
+| 1 | `CALL` | Check, or call if there is a bet | Submit the raise (a raise of 0 cancels it) | Cancel |
+| 2 | `RAISE` | Open the raise prompt at the minimum raise | +10 (up to what every player can match) | Cancel |
+| 3 | `FOLD` | Fold (asks to confirm) | −10; below the minimum the raise drops to 0. Never folds. | Confirm the fold |
 | 4 | `DEAL` | Ask the dealer for a card. Works at any time for anyone still in the hand. | | |
+
+The raise prompt shows how much you are raising by, what you will pay and the largest raise
+allowed, with the puck buttons to change it.
 
 Betting presses only count from the player whose turn it is. Anyone else gets a
 "Not your turn" message on the screen.
@@ -81,14 +84,15 @@ or build with `-DPUCK_ID=<n>`. Give every puck a different ID.
    python3 firmware/lcd_screen/rf_receiver.py
    ```
 
-5. Run the game with puck input:
+5. Run the game. It listens to the pucks on `/dev/ttyAMA0` by default:
 
    ```
-   python3 firmware/lcd_screen/lcd.py --rf --fullscreen
+   python3 firmware/lcd_screen/lcd.py --fullscreen
    ```
 
-   `--rf` uses `/dev/ttyAMA0`; pass a port to use another one (`--rf /dev/ttyUSB0`).
-   Add `--debug-rf` to print every message from the module.
+   If the radio can't be opened, the game warns and runs without pucks. Use `--rf /dev/ttyUSB0`
+   for another port (with `--rf`, a missing radio is an error), or `--no-rf` to play without
+   pucks. Add `--debug-rf` to print every message from the module.
 
 The touchscreen buttons, keyboard and GPIO buttons still work alongside the pucks.
 
