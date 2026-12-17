@@ -27,6 +27,7 @@ WHEEL_BOARD_POWER = 0.45  # PWM duty cycle, 0 to 1
 WHEEL_CLEAR_SECONDS = 0.3  # for a card to leave the wheel once fed
 WHEEL_PLAYER_POWER = 0.6
 WHEEL_REVERSED = 0  # 1 if the wheel throws with IN2 high instead of IN1
+WHEEL_SETTLE_SECONDS = 1.0  # from the weight going down to the feeder starting: it must be fully down
 WHEEL_SPINUP_SECONDS = 1.0  # for the wheel to reach a new speed
 
 
@@ -70,7 +71,7 @@ class Launcher:
         self._stop.sleep(max(0.0, self._up_to_speed_at - monotonic()))
         self.is_parked = False
         self._weight.send(WEIGHT_DOWN_US)
-        self._stop.sleep(WEIGHT_MOVE_SECONDS)  # the feeder starts only once the weight is down
+        self._stop.sleep(WHEEL_SETTLE_SECONDS)  # the feeder starts only once the weight is fully down
         glide(self._feeder, FEEDER_PARKED_US, FEEDER_FED_US, FEEDER_SWEEP_SECONDS, self._stop.sleep)
         self._stop.sleep(WHEEL_CLEAR_SECONDS)
         glide(self._feeder, FEEDER_FED_US, FEEDER_PARKED_US, FEEDER_SWEEP_SECONDS, self._stop.sleep)

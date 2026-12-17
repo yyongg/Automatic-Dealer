@@ -13,7 +13,9 @@ folder:
 3. Timing: spinup 0.5 waits less for the wheel before each throw. Lower it until the first card
    falls short, go back up a step, and save spinup. clear works the same way for the wait after the
    feed, before the feeder goes back: too short and the card gets dragged back.
-   The weight stays down from before the feed until the feeder is back, then lifts.
+   The weight stays down from before the feed until the feeder is back, then lifts. settle 1.5 waits
+   longer after the weight goes down before the feeder starts: raise it until the weight is fully
+   down every time, then save settle.
 4. q, then python3 -m calibration.show, and paste the launch_wheel numbers into game/parts/launcher.py.
 """
 import argparse
@@ -33,8 +35,9 @@ HELP = """\
   reverse       swap the wheel's direction (saved straight away)
   throw P [N]   spin up at power P, weight down, feed N cards (default 1), weight up, stop
   spinup S      seconds to wait for the wheel before throwing
+  settle S      seconds from the weight going down to the feeder starting
   clear S       seconds to wait after the feed before the feeder goes back
-  save NAME     player or board: the last throw's power. spinup or clear: the current wait
+  save NAME     player or board: the last throw's power. spinup, settle or clear: the current wait
   show          print what is saved
   help          print this
   q             quit (Ctrl-C also stops a throw that is running)"""
@@ -49,6 +52,7 @@ class Wheel:
         values = saved(WHEEL)
         self.reversed = bool(values.get("reversed", 0))
         self.spinup = values.get("spinup_seconds", 1.0)
+        self.settle = values.get("settle_seconds", 1.0)
         self.clear = values.get("clear_seconds", 0.3)
         self.power = 0.0
         self.last_throw: float | None = None
@@ -88,7 +92,7 @@ class Wheel:
             self.spin(power)
             time.sleep(self.spinup)
             self.weight.send(self.down_us)
-            time.sleep(self.weight_seconds)  # the feeder starts only once the weight is down
+            time.sleep(self.settle)  # the feeder starts only once the weight is fully down
             for card in range(1, cards + 1):
                 if cards > 1:
                     print(f"  card {card} of {cards}")
@@ -107,14 +111,17 @@ class Wheel:
             record(WHEEL, f"{name}_power", self.last_throw)
         elif name == "spinup":
             record(WHEEL, "spinup_seconds", self.spinup)
+        elif name == "settle":
+            record(WHEEL, "settle_seconds", self.settle)
         elif name == "clear":
             record(WHEEL, "clear_seconds", self.clear)
         else:
-            raise ValueError("Save player, board, spinup or clear")
+            raise ValueError("Save player, board, spinup, settle or clear")
 
     def prompt(self) -> str:
         wheel = f"spinning at {self.power:g}" if self.power else "stopped"
-        return f"wheel [{wheel}, spinup {self.spinup:g} s, clear {self.clear:g} s]> "
+        return (f"wheel [{wheel}, spinup {self.spinup:g} s, settle {self.settle:g} s, "
+                f"clear {self.clear:g} s]> ")
 
     def do(self, words: list[str]):
         command, args = words[0], words[1:]
@@ -122,7 +129,7 @@ class Wheel:
         seconds = lambda: number(args[0], 0, 10, "S")  # noqa: E731
         if command == "throw" and len(args) not in (1, 2):
             raise ValueError("Type the power, and optionally how many cards: throw 0.6 5")
-        if command in ("spin", "spinup", "clear", "save") and len(args) != 1:
+        if command in ("spin", "spinup", "settle", "clear", "save") and len(args) != 1:
             raise ValueError(f"Type one number or name after {command}")
         if command == "spin":
             self.spin(power())
@@ -135,6 +142,8 @@ class Wheel:
             self.throw(power(), cards)
         elif command == "spinup":
             self.spinup = seconds()
+        elif command == "settle":
+            self.settle = seconds()
         elif command == "clear":
             self.clear = seconds()
         elif command == "save":
