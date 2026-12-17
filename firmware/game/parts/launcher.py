@@ -19,7 +19,7 @@ FEEDER_SWEEP_SECONDS = None
 # launcher_weight, from python3 -m calibration.show
 WEIGHT_DOWN_US = None
 WEIGHT_UP_US = None
-WEIGHT_SWEEP_SECONDS = None
+WEIGHT_MOVE_SECONDS = 0.3  # wait for the weight to drop or lift. It jumps, so there is no sweep to calibrate
 
 # launch_wheel, from python3 -m calibration.show. Starting guesses until python3 -m calibration.wheel
 WHEEL_BOARD_POWER = 0.45  # PWM duty cycle, 0 to 1
@@ -33,7 +33,7 @@ class Launcher:
     def __init__(self, stop: StopSignal):
         require_measured("launcher.py", FEEDER_PARKED_US=FEEDER_PARKED_US, FEEDER_FED_US=FEEDER_FED_US,
                          FEEDER_SWEEP_SECONDS=FEEDER_SWEEP_SECONDS, WEIGHT_UP_US=WEIGHT_UP_US,
-                         WEIGHT_DOWN_US=WEIGHT_DOWN_US, WEIGHT_SWEEP_SECONDS=WEIGHT_SWEEP_SECONDS)
+                         WEIGHT_DOWN_US=WEIGHT_DOWN_US)
         from gpiozero import DigitalOutputDevice, PWMOutputDevice
 
         self.is_parked = False  # unknown until park()
@@ -49,7 +49,7 @@ class Launcher:
     def park(self):
         self._feeder.send(FEEDER_PARKED_US)
         self._weight.send(WEIGHT_UP_US)
-        self._stop.sleep(max(FEEDER_SWEEP_SECONDS, WEIGHT_SWEEP_SECONDS))
+        self._stop.sleep(max(FEEDER_SWEEP_SECONDS, WEIGHT_MOVE_SECONDS))
         self.is_parked = True
 
     def set_throw(self, throw: Throw):
@@ -69,7 +69,7 @@ class Launcher:
         self._stop.sleep(max(0.0, self._up_to_speed_at - monotonic()))
         self.is_parked = False
         self._weight.send(WEIGHT_DOWN_US)
-        self._stop.sleep(WEIGHT_SWEEP_SECONDS)
+        self._stop.sleep(WEIGHT_MOVE_SECONDS)
         glide(self._feeder, FEEDER_PARKED_US, FEEDER_FED_US, FEEDER_SWEEP_SECONDS, self._stop.sleep)
         self._stop.sleep(WHEEL_CLEAR_SECONDS)
         self.park()

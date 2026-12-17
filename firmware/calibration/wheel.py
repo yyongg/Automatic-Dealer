@@ -1,7 +1,8 @@
 """Calibrate the launch wheel (the DC motor), throwing one card at a time with the dealer's servos.
 
-Calibrate launcher_feeder and launcher_weight first. Put a few cards in the dealer, point it somewhere
-safe, then run on the Pi, from the firmware folder:
+Calibrate launcher_feeder (parked, fed, sweep) and launcher_weight (up, down: it needs no sweep)
+first. Put a few cards in the dealer, point it somewhere safe, then run on the Pi, from the firmware
+folder:
     python3 -m calibration.wheel
 
 1. Direction: spin 0.3 spins the wheel until stop. If it turns the way that would pull a card back in,
@@ -21,6 +22,7 @@ from gpiozero import DigitalOutputDevice, PWMOutputDevice
 from calibration.common import WHEEL, constants, glide, number, record, saved
 from calibration.feed_test import require
 from game.parts import pins
+from game.parts.launcher import WEIGHT_MOVE_SECONDS
 from game.parts.servo import PulseServo
 
 HELP = """\
@@ -40,8 +42,8 @@ class Wheel:
     def __init__(self):
         self.parked_us, self.fed_us, self.feed_seconds = require(
             "launcher_feeder", ["parked_us", "fed_us", "sweep_seconds"])
-        self.up_us, self.down_us, self.weight_seconds = require(
-            "launcher_weight", ["up_us", "down_us", "sweep_seconds"])
+        self.up_us, self.down_us = require("launcher_weight", ["up_us", "down_us"])
+        self.weight_seconds = WEIGHT_MOVE_SECONDS
         values = saved(WHEEL)
         self.reversed = bool(values.get("reversed", 0))
         self.spinup = values.get("spinup_seconds", 1.0)
