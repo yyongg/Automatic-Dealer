@@ -25,10 +25,10 @@ _events = SimpleQueue()
 _receiver = None
 
 
-def _open(port, baud):
+def _open(port, baud, log=lambda message: None):
     global _receiver
     if _receiver is None:
-        _receiver = RfReceiver(_events, port, baud)
+        _receiver = RfReceiver(_events, port, baud, log=log)
         atexit.register(close)
     return _receiver
 
@@ -84,10 +84,20 @@ def close():
 
 
 if __name__ == "__main__":
-    print("Press puck buttons; Ctrl+C to stop.")
+    import argparse
+
+    parser = argparse.ArgumentParser(description="Print puck presses and radio module replies")
+    parser.add_argument("--port", default=DEFAULT_PORT)
+    parser.add_argument("--baud", type=int, default=DEFAULT_BAUD)
+    args = parser.parse_args()
+
+    # Also print the module's replies (+OK, +ERR=...) and messages that don't
+    # parse, so a silent link can be told apart from a dead serial port.
+    # Each press is printed by this log as "puck<N> <ACTION> (RSSI .., SNR ..)".
+    _open(args.port, args.baud, log=lambda message: print(message, flush=True))
+    print("Press puck buttons; Ctrl+C to stop.", flush=True)
     try:
         while True:
-            press = wait_for_press()
-            print(f"puck{press.puck} {press.action} (RSSI {press.rssi})", flush=True)
+            wait_for_press()
     except KeyboardInterrupt:
         pass
