@@ -11,6 +11,7 @@ Run everything on the Pi, from the `firmware` folder, with no other GPIO script 
 python3 -m calibration.positional gate              # gate, shuffler_feeder, launcher_feeder, launcher_weight
 python3 -m calibration.continuous slot_pusher       # slot_pusher, lift_pusher, slot_roller
 python3 -m calibration.feed_test                    # shuffler feeder and roller together
+python3 -m calibration.wheel                        # launch wheel (DC motor): direction, power, timing
 python3 -m calibration.deal_test                    # transfer a deck and deal it, with the real dealing parts
 python3 -m calibration.show                         # print all the constants for the parts files
 ```
@@ -34,9 +35,10 @@ middle. Ctrl-C stops a movement that is running; `q` quits and leaves the servo 
 2. **Slot pusher, lift pusher** (`continuous`). Lift 1 and the slots won't move until both pushers
    are home, so the pushers come before the steppers.
 3. **Slot roller** (`continuous`), then **`feed_test`** for the shuffler's timing.
-4. **`deal_test`**, once the gate, lift pusher, launcher feeder and launcher weight are pasted into
-   `game/parts/`. It pushes a deck into the dealer and deals it. The launch wheel is a DC motor, so its
-   power and timing are tuned by hand at the top of `game/parts/launcher.py` while running it.
+4. **`wheel`**, once the launcher feeder and weight are done: it throws one card at a time to set the
+   launch wheel's direction, power for players and for the board, and timing. See its `--help`.
+5. **`deal_test`**, once the gate, lift pusher and launcher numbers are pasted into `game/parts/`.
+   It pushes a deck into the dealer and deals it.
 
 ## Positional servos: gate and feeders
 

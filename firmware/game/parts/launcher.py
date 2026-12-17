@@ -21,10 +21,12 @@ WEIGHT_DOWN_US = None
 WEIGHT_UP_US = None
 WEIGHT_SWEEP_SECONDS = None
 
-# Launch wheel. Starting guesses: tune them with python3 -m calibration.deal_test
-WHEEL_POWER = {Throw.PLAYER: 0.6, Throw.BOARD: 0.45}  # PWM duty cycle, 0 to 1
-SPINUP_SECONDS = 1.0  # for the wheel to reach a new speed
-CLEAR_SECONDS = 0.3  # for a card to leave the wheel once fed
+# launch_wheel, from python3 -m calibration.show. Starting guesses until python3 -m calibration.wheel
+WHEEL_BOARD_POWER = 0.45  # PWM duty cycle, 0 to 1
+WHEEL_CLEAR_SECONDS = 0.3  # for a card to leave the wheel once fed
+WHEEL_PLAYER_POWER = 0.6
+WHEEL_REVERSED = 0  # 1 if the wheel throws with IN2 high instead of IN1
+WHEEL_SPINUP_SECONDS = 1.0  # for the wheel to reach a new speed
 
 
 class Launcher:
@@ -52,14 +54,14 @@ class Launcher:
 
     def set_throw(self, throw: Throw):
         """Start the wheel at the power for this throw. Returns straight away; launch_card waits for it."""
-        power = WHEEL_POWER[throw]
+        power = WHEEL_BOARD_POWER if throw == Throw.BOARD else WHEEL_PLAYER_POWER
         if power == self._power:
             return
-        self._in1.on()
-        self._in2.off()
+        self._in1.value = not WHEEL_REVERSED
+        self._in2.value = bool(WHEEL_REVERSED)
         self._pwm.value = power
         self._power = power
-        self._up_to_speed_at = monotonic() + SPINUP_SECONDS
+        self._up_to_speed_at = monotonic() + WHEEL_SPINUP_SECONDS
 
     def launch_card(self):
         if not self._power:
@@ -69,7 +71,7 @@ class Launcher:
         self._weight.send(WEIGHT_DOWN_US)
         self._stop.sleep(WEIGHT_SWEEP_SECONDS)
         glide(self._feeder, FEEDER_PARKED_US, FEEDER_FED_US, FEEDER_SWEEP_SECONDS, self._stop.sleep)
-        self._stop.sleep(CLEAR_SECONDS)
+        self._stop.sleep(WHEEL_CLEAR_SECONDS)
         self.park()
 
     def stop(self):

@@ -5,12 +5,20 @@ Run on the Pi, from the firmware folder, with no other GPIO script running:
     python3 -m calibration.continuous lift_pusher
     python3 -m calibration.continuous slot_roller --pin 10   (its pin is not settled in pins.py yet)
 
-1. Neutral: start at 1500 and nudge by 5 until the servo stands completely still, then save neutral.
-   It is often a range: pick the middle of it.
-2. Direction and speed: try pulses with run, and save the ones you want
-   (pushers: out and in; roller: spin). Further from neutral is faster.
-3. Pushers only: with the pusher home, try push with different times and save the shortest that
-   pushes all the way out. Then retract a few times, and save retract: the slowest retract seen.
+A continuous servo spins: the pulse sets its speed and direction, not a position. Only a bare number
+(1500, +5) keeps it running. run, push and retract stop it by themselves, and so do stop and Ctrl-C:
+the prompt then shows "limp", meaning no pulses are sent.
+
+1. Switch (pushers): press it by hand and type switch: pressed. Let go: open.
+2. Neutral, the pulse where it doesn't move at all: type 1500, nudge with +5 / -5 (Enter repeats)
+   until it is still, save neutral, stop. Test it with run neutral 5: nothing should move.
+3. Direction: run 1600 0.3 moves for 0.3 s. If that went out, save out, then run 1400 0.3 and
+   save in (the other way round if it went in). Further from neutral is faster.
+   Roller: run 1700 3, and save spin once it throws cards well.
+4. Push time (pushers): retract, then push 0.2. Retract and push a little longer each time
+   (0.4, 0.6, ...) until it reaches fully out, then save push right after that push.
+5. Retract time (pushers): push and retract 3 times, then save retract.
+6. q, then python3 -m calibration.show, and paste the numbers into the part's file in game/parts/.
 """
 import argparse
 import time

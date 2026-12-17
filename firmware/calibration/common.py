@@ -41,7 +41,9 @@ CONTINUOUS = {
     "slot_roller": ServoInfo(pins.SLOT_ROLLER, "shuffler.py", "ROLLER_", ("neutral", "spin")),
 }
 FEED_TEST = "shuffler_timing"  # results of feed_test.py
-SECTIONS = {**POSITIONAL, **CONTINUOUS, FEED_TEST: ServoInfo(None, "shuffler.py", "", ())}
+WHEEL = "launch_wheel"  # results of wheel.py
+SECTIONS = {**POSITIONAL, **CONTINUOUS, FEED_TEST: ServoInfo(None, "shuffler.py", "", ()),
+            WHEEL: ServoInfo(None, "launcher.py", "WHEEL_", ())}
 
 
 # Results, kept in servos.json and written straight away so nothing is lost if a script crashes
