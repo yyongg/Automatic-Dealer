@@ -25,7 +25,7 @@ RETRACT_LIMIT = 10  # seconds to retract before giving up, until a push time is 
 class ContinuousSession(Session):
     HELP = Session.HELP + """
   stop          go to neutral (or 1500 if neutral is not saved)
-  save NAME     save the current pulse ({names})
+  save NAME     save the current pulse, or the last run's if stopped ({names})
   run P S       send pulse P (a saved name or us) for S seconds, then stop"""
     PUSHER_HELP = """
   switch        show whether the home switch is pressed
@@ -38,6 +38,7 @@ class ContinuousSession(Session):
         super().__init__(*args)
         self._switch = Button(self.info.switch, pull_up=True) if self.info.switch is not None else None
         self._last_push: float | None = None
+        self._last_run: float | None = None
         self._slowest_retract: float | None = None
         self.commands.update(stop=self.stop, save=self.save, run=self.run_for)
         if self._switch:
@@ -60,11 +61,16 @@ class ContinuousSession(Session):
             if self._slowest_retract is None:
                 raise ValueError("Retract first")
             record(self.name, "retract_seconds", self._slowest_retract)
+        elif name != "neutral" and name in self.info.names and self._last_run is not None \
+                and self.servo.pulse_us in (None, self.neutral()):
+            record(self.name, f"{name}_us", self._last_run)  # stopped after a run: save the run's pulse
         else:
             self.save_pulse(name)
 
     def run_for(self, pulse: str, seconds: str):
-        self._spin(self.pulse(pulse), number(seconds, 0, 30, "S"))
+        pulse_us = self.pulse(pulse)
+        self._spin(pulse_us, number(seconds, 0, 30, "S"))
+        self._last_run = pulse_us
 
     def _spin(self, pulse_us: float, seconds: float):
         self.send(pulse_us)
@@ -74,7 +80,7 @@ class ContinuousSession(Session):
             self.stop()
 
     def is_home(self) -> bool:
-        return self._switch.is_pressed
+        return self._switch.is_pressed != self.info.switch_reversed
 
     def show_switch(self):
         print(f"  home switch {'pressed' if self.is_home() else 'open'}")

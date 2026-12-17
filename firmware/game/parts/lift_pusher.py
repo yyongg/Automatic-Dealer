@@ -29,7 +29,7 @@ class LiftPusher:
 
     @property
     def is_home(self) -> bool:
-        return self._switch.is_pressed
+        return self._switch.is_pressed != pins.LIFT_PUSHER_SWITCH_REVERSED
 
     def push(self):
         self._servo.send(OUT_US)

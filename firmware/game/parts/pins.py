@@ -27,6 +27,7 @@ LAUNCH_WHEEL_IN2 = 6
 
 # Limit switches. Wire each switch between its pin and GND, never to 5 V.
 LIFT_PUSHER_HOME_SWITCH = 2
+LIFT_PUSHER_SWITCH_REVERSED = True  # wired normally closed: reads low when released, high when pressed
 # The rest are a proposal: nothing else is wired yet.
 LIFT_AT_SLOTS_SWITCH = None  # was 2, now the lift pusher's switch
 LIFT_AT_BOTTOM_SWITCH = 3

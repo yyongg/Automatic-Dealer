@@ -19,6 +19,7 @@ class ServoInfo:
     prefix: str  # put in front of each constant, when one part file has two servos
     names: tuple[str, ...]  # the pulses that can be saved by name
     switch: int | None = None  # the home limit switch, for the pushers
+    switch_reversed: bool = False  # the switch reads high when pressed, not low
 
 
 POSITIONAL = {
@@ -31,7 +32,7 @@ CONTINUOUS = {
     "slot_pusher": ServoInfo(pins.SLOT_PUSHER, "slot_pusher.py", "", ("neutral", "out", "in"),
                              pins.SLOT_PUSHER_HOME_SWITCH),
     "lift_pusher": ServoInfo(pins.LIFT_PUSHER, "lift_pusher.py", "", ("neutral", "out", "in"),
-                             pins.LIFT_PUSHER_HOME_SWITCH),
+                             pins.LIFT_PUSHER_HOME_SWITCH, pins.LIFT_PUSHER_SWITCH_REVERSED),
     "slot_roller": ServoInfo(pins.SLOT_ROLLER, "shuffler.py", "ROLLER_", ("neutral", "spin")),
 }
 FEED_TEST = "shuffler_timing"  # results of feed_test.py
