@@ -21,6 +21,9 @@ MIN_PLAYERS, MAX_PLAYERS = 2, 8
 # What the puck buttons do when nobody is betting, as buttons on the screen.
 PUCK_AS_BUTTON = {"CALL": "ok", "RAISE": "right", "FOLD": "left"}
 
+# Shown for a press made while the machine moves; cleared when the machine reports back.
+WAIT_NOTICE = "Please wait for the machine"
+
 
 @dataclass
 class PlayerSetup:
@@ -94,7 +97,7 @@ class GameLoop:
             if button == "ok":
                 self._machine.target_found()
         elif self._busy:
-            self.notice = "Please wait for the machine"
+            self.notice = WAIT_NOTICE
         elif self.phase == Phase.PLAYERS:
             self._choose_players(button)
         elif self.phase == Phase.LOAD:
@@ -125,7 +128,7 @@ class GameLoop:
             if press.puck == (0 if self.target == BOARD else self.target):
                 self._machine.target_found()
         elif self._busy:
-            self.notice = "Please wait for the machine"
+            self.notice = WAIT_NOTICE
         elif self.phase in (Phase.BET, Phase.SHOWDOWN):
             if press.action == "DEAL":
                 self._card_missing(press.puck)
@@ -183,6 +186,8 @@ class GameLoop:
                 self.fault = event
             case Done():
                 self._busy = False
+                if self.notice == WAIT_NOTICE:
+                    self.notice = ""
                 if self._recovering:
                     self._recovering = False
                     self._enter(AFTER_FAULT.get(self.phase, self.phase))

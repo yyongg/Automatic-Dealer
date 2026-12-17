@@ -6,8 +6,8 @@ Runs a full game of Texas Hold'em on the machine. The plan behind it is in
 Run everything from the `firmware` folder:
 
 ```
-python3 -m game --simulate              # pretend machine, works on a laptop
-python3 -m game --rf --fullscreen       # real machine with pucks
+python3 lcd_screen/lcd.py --fullscreen  # the dealer: lcd_screen's window on this game loop
+python3 -m game --simulate              # the same loop with the older window in screen/
 python3 -m unittest discover -t . -s game/tests
 ```
 
@@ -19,7 +19,7 @@ Each layer only uses the ones below it.
 
 | Layer | Folder | Job |
 |---|---|---|
-| Screen | `screen/` | Draws the window and passes on button presses |
+| Screen | `lcd_screen/window.py` (or `screen/`) | Draws the window and passes on button presses |
 | Game loop | `loop/` | Decides what happens next: shuffle, deal, bet, collect |
 | Machine | `machine/` | Runs one command at a time on its own thread and reports back |
 | Steps | `shuffle/`, `deal/`, `machine/homing.py` | Put movements in the right order |
@@ -27,8 +27,13 @@ Each layer only uses the ones below it.
 | Parts | `parts/` | One class per moving part, described in `interfaces.py` |
 | Drivers | `parts/stepper.py`, gpiozero | Turn one motor |
 
-The betting rules are `PokerTable` in `lcd_screen/lcd.py`, used as it is. That means `lcd.py` still works
-on its own too.
+The betting rules are `PokerTable` in `lcd_screen/lcd.py`, used as it is.
+
+**Waiting for the machine:** the game loop sends one command, marks itself busy, and does nothing else
+with the machine until it reads that command's `Done` or `Fault` from `Machine.events`. A command is done
+when the step function returns, so each part's methods must return only once the movement has finished.
+`machine/logged.py` logs every command and reply (`lcd.py --debug-machine`), and the tests use it to check
+that no command is sent early.
 
 **Follow a shuffle through the layers:** `loop/game_loop.py` enters `Phase.SHUFFLE` → `Machine.shuffle()`
 → `shuffle/shuffle.py` repeats passes → `shuffle/spread.py` throws each card into a random slot →

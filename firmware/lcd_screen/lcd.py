@@ -1,4 +1,13 @@
-"""Raspberry Pi poker chip tracker with a four-button Tkinter UI.
+"""The House: the betting rules (PokerTable) and the program that runs the dealer.
+
+    python3 lcd.py [--fullscreen] [--simulate] [--debug-machine]
+
+main() opens the touchscreen window (window.py) on top of the game loop in
+firmware/game. The loop homes the machine, finds each seat, then for every hand
+shuffles, moves the deck into the dealer, deals the hole cards, deals the flop,
+turn and river between betting rounds, and ejects the rest of the deck. Each
+step is sent only after the machine has replied Done to the one before. While
+the motor files in firmware/game/parts/ are blank, it uses the simulated machine.
 
 Players act from their own pucks over LoRa (see rf_receiver.py for the radio
 protocol). Puck N plays seat N. The radio on /dev/ttyAMA0 is opened by default;
@@ -398,32 +407,58 @@ def bind_tap_and_hold(button, events, tap, hold, log=lambda message: None):
     return poll
 
 
-def deal_card(seat, log=print):
-    """Hook for the dealer: turn the chassis toward `seat` and fire one card.
+def connect_machine(simulate_only=False):
+    """Return the Machine and a note for the screen ("" for the real one).
 
-    The motor sequence is not wired into this app yet, so this only logs.
+    Uses the real motors once every file in game/parts/ is written, and the
+    simulated machine until then (or with simulate_only).
     """
-    log(f"Deal a card to seat {seat} (dealer not connected)")
+    from game.machine.machine import Machine
+    from game.parts.faults import StopSignal
+    from game.parts.hardware import NotWrittenYet, connect
+    from game.parts.simulated import simulate
+
+    stop = StopSignal()
+    if simulate_only:
+        return Machine(simulate(stop)[0], stop), "Simulated machine (--simulate)"
+    try:
+        return Machine(connect(stop), stop), ""
+    except NotWrittenYet as missing:
+        print(f"Warning: these motor files are still blank: {missing}. "
+              "Using the simulated machine.", flush=True)
+        return (Machine(simulate(stop)[0], stop),
+                "Simulated machine: the motor files in game/parts/ are still blank")
 
 
 def main():
     import argparse
-    import tkinter as tk
-    from queue import Empty, SimpleQueue
+    import sys
+    from pathlib import Path
+    from queue import SimpleQueue
 
-    parser = argparse.ArgumentParser(description="Raspberry Pi poker table display")
-    parser.add_argument("--players", type=int, choices=range(2, 9), default=4)
+    # The game package lives next to this folder, in firmware/.
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+    from game.loop.game_loop import MAX_PLAYERS, MIN_PLAYERS, GameLoop
+    from game.machine.logged import LoggedMachine
+    from lcd_screen.rf_receiver import DEFAULT_PORT, RfReceiver
+    from lcd_screen.window import DealerWindow
+
+    parser = argparse.ArgumentParser(description="The House: automatic poker dealer")
+    parser.add_argument("--players", type=int, choices=range(MIN_PLAYERS, MAX_PLAYERS + 1),
+                        default=4, help="Player count shown first on the setup screen")
     parser.add_argument("--fullscreen", action="store_true")
+    parser.add_argument("--simulate", action="store_true",
+                        help="Use the simulated machine even if the motor files are written")
+    parser.add_argument("--debug-machine", action="store_true",
+                        help="Print each machine command and its Done or Fault reply")
     parser.add_argument("--debug-gpio", action="store_true",
                         help="Print GPIO setup, presses, and screen actions")
     gpio_mode = parser.add_mutually_exclusive_group()
     gpio_mode.add_argument("--two-buttons", action="store_true",
                            help="Use active-low buttons on BCM GPIO 17 and 27")
     gpio_mode.add_argument("--gpio", type=int, nargs=4,
-                        metavar=("LEFT", "RIGHT", "OK", "BACK"),
-                        help="Optional BCM GPIO pins for four active-low buttons")
-    from rf_receiver import DEFAULT_PORT
-
+                           metavar=("LEFT", "RIGHT", "OK", "BACK"),
+                           help="Optional BCM GPIO pins for four active-low buttons")
     rf_mode = parser.add_mutually_exclusive_group()
     rf_mode.add_argument("--rf", nargs="?", const=DEFAULT_PORT, metavar="PORT",
                          help="Serial port of the RYLR998 that receives the puck presses "
@@ -437,6 +472,7 @@ def main():
     if args.gpio and len(set(args.gpio)) != 4:
         parser.error("Use a different GPIO pin for each button")
     pins = (17, 27) if args.two_buttons else args.gpio
+
     def debug(message):
         if args.debug_gpio:
             print(f"[GPIO] {message}", flush=True)
@@ -445,271 +481,67 @@ def main():
         if args.debug_rf:
             print(f"[RF] {message}", flush=True)
 
-    puck_events = SimpleQueue()
-    receiver = None
-    rf_problem = ""  # Why the pucks are not connected, shown on the game screen.
-    if not args.no_rf:
-        port = args.rf or DEFAULT_PORT
-        try:
-            from rf_receiver import RfReceiver
-            receiver = RfReceiver(puck_events, port, log=rf_debug)
-        except ImportError:
-            rf_problem = "Pucks need pyserial: sudo apt install python3-serial"
-        except OSError as error:  # serial.SerialException is an OSError
-            rf_problem = f"Cannot open the puck radio on {port}: {error}"
-        if rf_problem:
-            if args.rf:  # Asked for by name, so stop rather than play without pucks.
-                parser.error(rf_problem)
-            print(f"Warning: {rf_problem}. Playing without pucks (--no-rf hides this).",
-                  flush=True)
-
-    if pins:
-        debug(f"Opening BCM pins {pins}")
-        try:
-            from gpiozero import Button
-        except ImportError:
-            parser.error("GPIO button modes require the gpiozero package")
-
-    else:
-        debug("GPIO input disabled. Add --two-buttons for BCM 17 and 27.")
-
-    table = None
-    root = tk.Tk()
-    root.title("The House")
-    root.geometry("800x480")
-    root.attributes("-fullscreen", args.fullscreen)
-    root.configure(bg="#101b19")
-
-    actions = ("left", "right", "ok", "back")
-    refresh_game = None
-    setup = tk.Frame(root, bg="#101b19", padx=24, pady=12)
-    setup.pack(fill="both", expand=True)
-    tk.Label(setup, text="The House.", font=("Sans", 32, "bold"),
-             bg="#101b19", fg="#f4cb73").pack(pady=(0, 8))
-    count_row = tk.Frame(setup, bg="#101b19")
-    count_row.pack()
-    tk.Label(count_row, text="Number of players (2–8):", font=("Sans", 14),
-             bg="#101b19", fg="#f3f6f0").pack(side="left", padx=8)
-    player_count = tk.StringVar(value=str(args.players))
-    count_input = tk.Spinbox(count_row, from_=2, to=8, width=3,
-                             textvariable=player_count, font=("Sans", 16))
-    count_input.pack(side="left")
-    tk.Label(setup, text="Enter names, or leave blank for P1, P2, …",
-             bg="#101b19", fg="#f3f6f0", font=("Sans", 12)).pack(pady=8)
-    names_frame = tk.Frame(setup, bg="#101b19")
-    names_frame.pack(fill="both", expand=True)
-    name_vars = [tk.StringVar() for _ in range(8)]
-    name_widgets = []
-    for seat, variable in enumerate(name_vars):
-        row = tk.Frame(names_frame, bg="#101b19")
-        tk.Label(row, text=f"Player {seat + 1}", width=9, anchor="w",
-                 bg="#101b19", fg="#f3f6f0", font=("Sans", 13)).pack(side="left")
-        entry = tk.Entry(row, textvariable=variable, width=17, font=("Sans", 15))
-        entry.pack(side="left", fill="x", expand=True)
-        name_widgets.append((row, entry))
-    for column in range(2):
-        names_frame.grid_columnconfigure(column, weight=1)
-    error_text = tk.StringVar()
-    tk.Label(setup, textvariable=error_text, bg="#101b19", fg="#ffb4a8").pack()
-    if receiver is not None:
-        tk.Label(setup, text="Any puck: RAISE / FOLD change the player count, CALL starts",
-                 bg="#101b19", fg="#f4cb73", font=("Sans", 12)).pack()
-    elif rf_problem:
-        tk.Label(setup, text=rf_problem, bg="#101b19", fg="#ffb4a8",
-                 font=("Sans", 12)).pack()
-
-    def selected_count():
-        try:
-            count = int(player_count.get())
-        except ValueError:
-            return None
-        return count if 2 <= count <= 8 else None
-
-    def update_names(*_):
-        count = selected_count()
-        for seat, (row, entry) in enumerate(name_widgets):
-            row.grid_forget()
-            if count is not None and seat < count:
-                row.grid(row=seat // 2, column=seat % 2, sticky="ew", padx=8, pady=5)
-        error_text.set("" if count is not None else "Choose a player count from 2 to 8.")
-
-    def start_game():
-        nonlocal table, refresh_game
-        count = selected_count()
-        if count is None:
-            error_text.set("Choose a player count from 2 to 8.")
-            count_input.focus_set()
-            return
-        table = PokerTable(count, [v.get() for v in name_vars[:count]])
-        setup.destroy()
-        refresh_game = build_game()
-        root.focus_set()
-        refresh_game()
-
-    tk.Button(setup, text="Start Game", command=start_game,
-              font=("Sans", 16, "bold"), bg="#f4cb73", fg="#101b19",
-              padx=24, pady=8).pack(pady=(4, 0))
-    player_count.trace_add("write", update_names)
-    update_names()
-    count_input.focus_set()
-
-    def press(action):
-        if table is None:
-            if action in ("left", "right"):
-                count = selected_count() or args.players
-                player_count.set(str(max(2, min(8, count + (1 if action == "right" else -1)))))
-            elif action == "ok":
-                start_game()
-            return
-        table.notice = ""
-        table.press(action)
-        refresh_game()
-
-    def puck_press(event):
-        rf_debug(f"Applying puck{event.puck} {event.action} in "
-                 f"{table.mode if table else 'setup'} mode")
-        if table is None:
-            # Setup screen: any puck can change the player count and start.
-            action = {"FOLD": "left", "RAISE": "right", "CALL": "ok"}.get(event.action)
-            if action:
-                press(action)
-            return
-        if table.puck(event.puck, event.action):
-            deal_card(event.puck, log=lambda message: print(f"[DEAL] {message}", flush=True))
-        refresh_game()
-
-    def build_game():
-        panel = tk.Frame(root, bg="#101b19", padx=16, pady=12)
-        panel.pack(fill="both", expand=True)
-        panel.grid_columnconfigure(0, weight=1)
-        panel.grid_rowconfigure(1, weight=1)
-
-        stacks = tk.Frame(panel, bg="#101b19")
-        stacks.grid(row=0, column=0, sticky="ew", pady=(0, 10))
-        seat_labels = []
-        columns = min(4, len(table.players))
-        for column in range(columns):
-            stacks.grid_columnconfigure(column, weight=1, uniform="seat")
-        for seat in range(len(table.players)):
-            label = tk.Label(stacks, font=("Sans", 13, "bold"), padx=4, pady=4)
-            label.grid(row=seat // columns, column=seat % columns, sticky="ew",
-                       padx=2, pady=2)
-            seat_labels.append(label)
-
-        display = tk.Frame(panel, bg="#203a32", padx=10, pady=8)
-        display.grid(row=1, column=0, sticky="nsew")
-        display.grid_columnconfigure(0, weight=1)
-        row_labels = []
-        for row, size in enumerate((22, 30, 15, 19)):
-            display.grid_rowconfigure(row, weight=1)
-            label = tk.Label(display, bg="#203a32",
-                             fg="#f4cb73" if row in (0, 3) else "#f3f6f0",
-                             font=("Sans", size, "bold" if row != 2 else "normal"))
-            label.grid(row=row, column=0, sticky="nsew")
-            row_labels.append(label)
-
-        puck_status = None
-        if receiver is not None:
-            puck_status = tk.Label(panel, bg="#101b19", font=("Sans", 13, "bold"))
-            puck_status.grid(row=3, column=0, pady=(6, 0))
-        elif rf_problem:
-            tk.Label(panel, text=rf_problem, bg="#101b19", fg="#ffb4a8",
-                     font=("Sans", 11)).grid(row=3, column=0, pady=(6, 0))
-
-        def refresh():
-            for label, line in zip(row_labels, table.lines()):
-                label.configure(text=line)
-            if puck_status is not None:
-                puck_status.configure(text=table.notice or table.puck_help(),
-                                      fg="#ffb4a8" if table.notice else "#f4cb73")
-            for seat, (player, label) in enumerate(zip(table.players, seat_labels)):
-                acting = seat == table.turn and table.mode in (
-                    "play", "amount", "confirm_fold"
-                )
-                dealer = " (D)" if seat == table.dealer else ""
-                status = " OUT" if not player.stack and player.folded else (
-                    " FOLD" if player.folded else ""
-                )
-                label.configure(text=f"{player.name}{dealer}  {player.stack}{status}",
-                                bg="#f4cb73" if acting else "#2b4640",
-                                fg="#101b19" if acting else (
-                                    "#aabbb4" if player.folded else "#f3f6f0"
-                                ))
-
-        controls = tk.Frame(panel, bg="#101b19")
-        controls.grid(row=2, column=0, sticky="ew", pady=(10, 0))
-        actions = ("left", "right", "ok", "back")
-        for column, action in enumerate(actions):
-            controls.grid_columnconfigure(column, weight=1, uniform="button")
-            tk.Button(controls, text=action.upper(), command=lambda a=action: press(a),
-                      font=("Sans", 14, "bold"), bg="#35544b", fg="#ffffff",
-                      activebackground="#f4cb73", activeforeground="#101b19",
-                      pady=5, takefocus=False).grid(row=0, column=column,
-                                                   sticky="ew", padx=2)
-        if args.two_buttons:
-            tk.Label(panel, text="GPIO 17: Next / hold Previous     GPIO 27: OK / hold Back",
-                     bg="#101b19", fg="#f3f6f0", font=("Sans", 11)).grid(
-                         row=4, column=0, pady=(6, 0))
-        return refresh
-
-    def keyboard_action(event, action):
-        # Let name entries and the count selector handle typing normally.
-        if table is not None:
-            press(action)
-            return "break"
-        if action == "ok":
-            start_game()
-            return "break"
-
-    for key, action in zip(("Left", "Right", "Return", "BackSpace"), actions):
-        root.bind(f"<{key}>", lambda event, a=action: keyboard_action(event, a))
-    root.bind("<Escape>", lambda event: root.attributes("-fullscreen", False))
-
+    notes = []  # Shown at the bottom of the screen.
+    puck_presses = SimpleQueue()
+    receiver = machine = None
     gpio_buttons = []
-    button_polls = []
-    events = SimpleQueue()
-
-    def poll_inputs():
-        # GPIO callbacks and the RF thread only queue events; Tkinter applies them here.
-        for poll in button_polls:
-            poll()
-        try:
-            while True:
-                action = events.get_nowait()
-                debug(f"Tkinter applying {action} in {table.mode if table else 'setup'} mode")
-                press(action)
-        except Empty:
-            pass
-        try:
-            while True:
-                puck_press(puck_events.get_nowait())
-        except Empty:
-            pass
-        root.after(20, poll_inputs)
-
     try:
+        if not args.no_rf:
+            port = args.rf or DEFAULT_PORT
+            problem = ""
+            try:
+                receiver = RfReceiver(puck_presses, port, log=rf_debug)
+            except ImportError:
+                problem = "Pucks need pyserial: sudo apt install python3-serial"
+            except OSError as error:  # serial.SerialException is an OSError
+                problem = f"Cannot open the puck radio on {port}: {error}"
+            if problem:
+                if args.rf:  # Asked for by name, so stop rather than play without pucks.
+                    parser.error(problem)
+                print(f"Warning: {problem}. Playing without pucks (--no-rf hides this).",
+                      flush=True)
+                notes.append(problem)
+
+        machine, machine_note = connect_machine(args.simulate)
+        if machine_note:
+            notes.append(machine_note)
+        commands = machine
+        if args.debug_machine:
+            commands = LoggedMachine(machine, lambda line: print(f"[MACHINE] {line}", flush=True))
+        # The loop sends the first command (home) straight away, then waits for its reply.
+        loop = GameLoop(commands, puck_presses)
+        loop.setup.count = args.players
+
+        polls = []
+        buttons = SimpleQueue()  # GPIO callbacks only queue presses; the window applies them.
         if pins:
+            debug(f"Opening BCM pins {pins}")
+            try:
+                from gpiozero import Button
+            except ImportError:
+                parser.error("GPIO button modes require the gpiozero package")
             for pin in pins:
-                if args.two_buttons:
-                    button = Button(pin, pull_up=True)
-                else:
-                    button = Button(pin, pull_up=True, bounce_time=0.06)
-                gpio_buttons.append(button)
-                debug(f"BCM {pin} ready; initially pressed={button.is_pressed}")
+                bounce = None if args.two_buttons else 0.06
+                gpio_buttons.append(Button(pin, pull_up=True, bounce_time=bounce))
+                debug(f"BCM {pin} ready; initially pressed={gpio_buttons[-1].is_pressed}")
             if args.two_buttons:
-                button_polls.extend((
-                    bind_tap_and_hold(gpio_buttons[0], events, "right", "left",
+                polls = [
+                    bind_tap_and_hold(gpio_buttons[0], buttons, "right", "left",
                                       lambda message: debug(f"BCM 17: {message}")),
-                    bind_tap_and_hold(gpio_buttons[1], events, "ok", "back",
+                    bind_tap_and_hold(gpio_buttons[1], buttons, "ok", "back",
                                       lambda message: debug(f"BCM 27: {message}")),
-                ))
+                ]
+                notes.append("GPIO 17: Next / hold Previous     GPIO 27: OK / hold Back")
             else:
-                for button, action in zip(gpio_buttons, actions):
-                    button.when_pressed = lambda a=action: events.put(a)
-        if pins or receiver is not None:
-            root.after(20, poll_inputs)
-        root.mainloop()
+                for button, action in zip(gpio_buttons, ("left", "right", "ok", "back")):
+                    button.when_pressed = lambda a=action: buttons.put(a)
+        else:
+            debug("GPIO input disabled. Add --two-buttons for BCM 17 and 27.")
+
+        DealerWindow(loop, args.fullscreen, notes, polls, buttons).run()
     finally:
+        if machine is not None:
+            machine.close()  # Stops every motor.
         if receiver is not None:
             receiver.close()
         for button in gpio_buttons:

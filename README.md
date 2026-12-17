@@ -3,7 +3,7 @@
 ## Player pucks
 
 Each player has a puck with four buttons. A press is sent over LoRa (RYLR998) to a matching
-module on the Raspberry Pi, and the LCD game app ([firmware/lcd_screen/lcd.py](firmware/lcd_screen/lcd.py))
+module on the Raspberry Pi, and the dealer program ([firmware/lcd_screen/lcd.py](firmware/lcd_screen/lcd.py))
 applies it.
 
 ### Buttons
@@ -13,7 +13,7 @@ applies it.
 | 1 | `CALL` | Check, or call if there is a bet | Submit the raise (a raise of 0 cancels it) | Cancel |
 | 2 | `RAISE` | Open the raise prompt at the minimum raise | +10 (up to what every player can match) | Cancel |
 | 3 | `FOLD` | Fold (asks to confirm) | −10; below the minimum the raise drops to 0. Never folds. | Confirm the fold |
-| 4 | `DEAL` | Ask the dealer for a card. Works at any time for anyone still in the hand. | | |
+| 4 | `DEAL` | Ask for a card that didn't come out. Only before betting starts in that round. | | |
 
 The raise prompt shows how much you are raising by, what you will pay and the largest raise
 allowed, with the puck buttons to change it.
@@ -27,7 +27,11 @@ On the other screens:
   Player names are still typed on the keyboard.
 - **Showdown:** the winner presses Button 1 to claim the pot. A different player still in the
   hand then presses Button 1 to agree or Button 3 to reject the claim.
-- **End of hand:** any puck's Button 1 starts the next hand.
+- **Finding seats:** the machine turns slowly; each player presses a button when it faces them,
+  and Player 1 presses when it faces the middle of the table.
+- **Insert the deck:** any puck's Button 1 starts the shuffle. This is also how each new hand starts.
+- **While the machine moves** (homing, shuffling, loading the dealer, dealing, ejecting the deck),
+  presses only get "Please wait for the machine".
 - **Stacks view:** any puck press closes it and then counts as normal.
 
 The line under the game display shows what each button does at that moment, or why the
@@ -103,15 +107,23 @@ cd firmware/lcd_screen
 python3 test_puck_controls.py
 ```
 
-### Full machine
+### The machine
 
-`lcd.py` only tracks chips. The program that also shuffles and deals is in
-[firmware/game](firmware/game/README.md). It runs on a simulated machine for now; the files that drive the
-real motors are blank until the hardware is calibrated.
+`lcd.py` runs the whole machine through the game loop in [firmware/game](firmware/game/README.md):
+home → find seats → for each hand: shuffle → load the dealer → deal hole cards → bet → deal flop, turn
+and river between betting rounds → showdown → eject the rest of the deck. It sends each step only after
+the machine has replied that the step before is done (or failed, which shows the fault on screen).
+
+The files that drive the real motors (`firmware/game/parts/`) are blank until the hardware is calibrated.
+Until they are all written, `lcd.py` uses the simulated machine and says so at the bottom of the screen.
+`--simulate` forces it. `--debug-machine` prints every command and its reply:
 
 ```
-cd firmware
-python3 -m game --simulate
+python3 firmware/lcd_screen/lcd.py --no-rf --debug-machine
+[MACHINE] -> shuffle(3)
+[MACHINE] <- shuffle done
+[MACHINE] -> transfer()
+[MACHINE] <- transfer done
+[MACHINE] -> deal([1, 0, 1, 0])
+...
 ```
-
-There, Button 4 only asks for a card that failed to come out, and only until betting starts in that round.

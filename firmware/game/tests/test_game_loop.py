@@ -6,6 +6,7 @@ from time import monotonic, sleep
 from game.loop.game_loop import GameLoop
 from game.loop.phases import Phase
 from game.loop.view import describe
+from game.machine.logged import LoggedMachine
 from game.machine.machine import Machine
 from game.parts.faults import MachineFault, StopSignal
 from game.parts.interfaces import Throw
@@ -20,7 +21,10 @@ class GameLoopTest(unittest.TestCase):
         self.machine = Machine(self.hardware, stop)
         self.addCleanup(self.machine.close)
         self.pucks = SimpleQueue()
-        self.loop = GameLoop(self.machine, self.pucks)
+        # Every test also checks that no command is sent before the last one finished.
+        self.machine_log = []
+        self.addCleanup(lambda: self.assertEqual([line for line in self.machine_log if "ERROR" in line], []))
+        self.loop = GameLoop(LoggedMachine(self.machine, self.machine_log.append), self.pucks)
         self.run_until(lambda: self.loop.phase == Phase.PLAYERS)
         self.loop.setup.count = players
         self.puck(0, "CALL")
@@ -95,6 +99,24 @@ class GameLoopTest(unittest.TestCase):
         self.claim_pot()
         self.run_until(lambda: self.loop.phase == Phase.LOAD)
         self.assertEqual(sorted(card for card, *_ in self.cards.launched), list(range(52)))
+
+    def test_each_machine_step_waits_for_the_one_before(self):
+        self.start_to_bet(2)
+        for _ in range(4):  # check every street, then claim the pot
+            self.act("CALL")
+            self.act("CALL")
+        self.claim_pot()
+        self.run_until(lambda: self.loop.phase == Phase.LOAD)
+        sent = [line for line in self.machine_log if line.startswith("-> ")]
+        replies = [line for line in self.machine_log if line.startswith("<- ")]
+        self.assertEqual([line.split("(")[0][3:] for line in sent],
+                         ["home", "learn_position", "learn_position", "learn_position", "shuffle", "transfer",
+                          "deal", "deal", "deal", "deal", "eject"])
+        self.assertEqual(len(replies), len(sent))
+        self.assertTrue(all(line.endswith(" done") for line in replies))
+        # Hole cards, then flop, turn and river.
+        self.assertEqual([line.count("'board'") for line in sent if line.startswith("-> deal")], [0, 3, 1, 1])
+        self.assertEqual(sent[-1], "-> eject(43)")
 
     def test_hole_cards_start_left_of_the_dealer_button(self):
         self.start_to_bet(3)
