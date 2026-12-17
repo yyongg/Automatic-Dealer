@@ -1,17 +1,15 @@
 """Shared pieces of the servo calibration scripts: the servos, where results go, the prompt."""
 import inspect
 import json
-import time
 from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 
 from game.parts import pins
-from game.parts.servo import MAX_US, MIN_US, PulseServo
+from game.parts.servo import MAX_US, MIN_US, PulseServo, glide  # noqa: F401 (glide is used by the scripts)
 
 RESULTS = Path(__file__).with_name("servos.json")
 PAUSE = 0.5  # seconds to wait at each end of a sweep
-GLIDE_TICK = 0.02  # seconds between pulse changes while gliding: one servo frame
 
 
 @dataclass(frozen=True)
@@ -27,6 +25,7 @@ POSITIONAL = {
     "gate": ServoInfo(pins.GATE, "gate.py", "", ("closed", "open")),
     "shuffler_feeder": ServoInfo(pins.SHUFFLER_FEEDER, "shuffler.py", "FEEDER_", ("parked", "fed")),
     "launcher_feeder": ServoInfo(pins.LAUNCHER_FEEDER, "launcher.py", "FEEDER_", ("parked", "fed")),
+    "launcher_weight": ServoInfo(pins.LAUNCHER_WEIGHT, "launcher.py", "WEIGHT_", ("up", "down")),
 }
 CONTINUOUS = {
     "slot_pusher": ServoInfo(pins.SLOT_PUSHER, "slot_pusher.py", "", ("neutral", "out", "in"),
@@ -82,14 +81,6 @@ def pin_for(name: str, info: ServoInfo, override: int | None) -> int:
         raise SystemExit(f"The {name} pin is not settled in game/parts/pins.py. Check the wiring, "
                          f"then set it there or pass --pin.")
     return pin
-
-
-def glide(servo: PulseServo, start_us: float, end_us: float, seconds: float):
-    """Move evenly from one pulse to another over some seconds. 0 seconds jumps straight there."""
-    ticks = max(1, round(seconds / GLIDE_TICK))
-    for tick in range(1, ticks + 1):
-        servo.send(start_us + (end_us - start_us) * tick / ticks)
-        time.sleep(seconds / ticks)
 
 
 def number(text: str, low: float, high: float, what: str) -> float:

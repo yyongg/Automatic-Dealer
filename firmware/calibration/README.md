@@ -8,9 +8,10 @@ Run everything on the Pi, from the `firmware` folder, with no other GPIO script 
 `motor_controlling/motor_gui.py` first):
 
 ```
-python3 -m calibration.positional gate              # gate, shuffler_feeder, launcher_feeder
+python3 -m calibration.positional gate              # gate, shuffler_feeder, launcher_feeder, launcher_weight
 python3 -m calibration.continuous slot_pusher       # slot_pusher, lift_pusher, slot_roller
 python3 -m calibration.feed_test                    # shuffler feeder and roller together
+python3 -m calibration.deal_test                    # transfer a deck and deal it, with the real dealing parts
 python3 -m calibration.show                         # print all the constants for the parts files
 ```
 
@@ -20,27 +21,29 @@ middle. Ctrl-C stops a movement that is running; `q` quits and leaves the servo 
 ## Before you start
 
 - Power the servos from the 5 V UBEC, not from the Pi's 5 V pin, and connect UBEC ground to Pi ground.
-- `SLOT_ROLLER` is `None` in `game/parts/pins.py`. Trace its wire, then set it there or pass
-  `--pin` (the old tester used 10).
+- `SLOT_ROLLER`, `SLOT_PUSHER` and `SHUFFLER_FEEDER` are `None` in `game/parts/pins.py` (the dealer
+  took pins 17 and 27). Trace their wires, then set them there or pass `--pin` (the old tester used 10
+  for the roller).
 - The pushers retract to their home limit switch, so wire those two switches before calibrating the
   pushers. Each goes between its pin and GND.
 - A servo may twitch when its script starts or stops. Keep fingers out of the mechanism.
 
 ## Order
 
-1. **Gate, shuffler feeder, launcher feeder** (`positional`). They don't depend on anything else.
+1. **Gate, shuffler feeder, launcher feeder, launcher weight** (`positional`). They don't depend on anything else.
 2. **Slot pusher, lift pusher** (`continuous`). Lift 1 and the slots won't move until both pushers
    are home, so the pushers come before the steppers.
 3. **Slot roller** (`continuous`), then **`feed_test`** for the shuffler's timing.
-
-The launcher's wheel is a DC motor, so its feed test waits until the DC motor is calibrated.
+4. **`deal_test`**, once the gate, lift pusher, launcher feeder and launcher weight are pasted into
+   `game/parts/`. It pushes a deck into the dealer and deals it. The launch wheel is a DC motor, so its
+   power and timing are tuned by hand at the top of `game/parts/launcher.py` while running it.
 
 ## Positional servos: gate and feeders
 
 | Step | What to do | Saved as |
 |---|---|---|
 | Limits | Type `1500`. Nudge with `+20` (then just Enter to repeat) until the servo stops turning, buzzes, or the mechanism touches something. Back off 20–30 µs and type `max`. Do the same downwards for `min`. From then on, nothing outside the limits is sent. | `MIN_US`, `MAX_US` |
-| Positions | Move to each position and `save` it. Gate: `save closed`, `save open`. Feeders: `save parked` (out of the deck's way, no card in the wheel), `save fed` (the end of the push). | `CLOSED_US`, `OPEN_US` / `FEEDER_PARKED_US`, `FEEDER_FED_US` |
+| Positions | Move to each position and `save` it. Gate: `save closed`, `save open`. Feeders: `save parked` (out of the deck's way, no card in the wheel), `save fed` (the end of the push). Launcher weight: `save up` (clear of the deck), `save down` (pressing the card into the wheel). | `CLOSED_US`, `OPEN_US` / `FEEDER_PARKED_US`, `FEEDER_FED_US` |
 | Sweep time | `sweep parked fed 0.5 5` glides there over 0.5 s and back, 5 times. Try shorter times with cards loaded. A feeder that's too fast pushes two cards or none. Then `save sweep`. | `SWEEP_SECONDS` / `FEEDER_SWEEP_SECONDS` |
 
 If the limits are wrong, `unlimit` forgets them.

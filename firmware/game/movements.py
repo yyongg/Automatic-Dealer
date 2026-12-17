@@ -79,6 +79,7 @@ class Movements:
     def push_deck_into_dealer(self):
         _require(self._hw.lift.level == Level.BOTTOM, "Lift pusher", "lift 1 is not at the bottom")
         _require(self._hw.gate.is_open, "Lift pusher", "the gate is closed")
+        _require(self._hw.launcher.is_parked, "Lift pusher", "the dealer's weight or feeder is in the way")
         self._hw.lift_pusher.push()
         self._hw.lift_pusher.retract()
 

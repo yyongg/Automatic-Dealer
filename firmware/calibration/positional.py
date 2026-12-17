@@ -1,14 +1,15 @@
-"""Calibrate a positional servo: the gate or one of the two feeders.
+"""Calibrate a positional servo: the gate, one of the two feeders, or the launcher weight.
 
 Run on the Pi, from the firmware folder, with no other GPIO script running:
     python3 -m calibration.positional gate
     python3 -m calibration.positional shuffler_feeder
     python3 -m calibration.positional launcher_feeder
+    python3 -m calibration.positional launcher_weight
 
 1. Limits: nudge toward each end until the servo stops turning or the mechanism touches something,
    back off a little, and save with min / max. After that, no pulse outside them is sent.
 2. Positions: move to each position the part needs and save it (gate: closed, open; feeders:
-   parked, fed).
+   parked, fed; launcher weight: up, down).
 3. Sweep time: sweep between the two positions with different times, and save the shortest one
    that works every time (for a feeder: that pushes exactly one card).
 """

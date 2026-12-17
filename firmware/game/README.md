@@ -11,7 +11,10 @@ python3 -m game --simulate              # the same loop with the older window in
 python3 -m unittest discover -t . -s game/tests
 ```
 
-The real machine can't run yet: eight files in `parts/` are blank until the hardware is calibrated.
+The real machine can't run yet: five files in `parts/` are still blank (`lift.py`, `slots.py`, `shuffler.py`,
+`slot_pusher.py`, `base.py`). The dealing parts (`gate.py`, `lift_pusher.py`, `launcher.py`) are written and
+only need their calibrated numbers; `python3 -m calibration.deal_test` runs `transfer()` and `deal()` on them
+with lift 1 fixed at the bottom.
 
 ## Layers
 
@@ -54,7 +57,7 @@ each. Keep measured numbers at the top of the part's own file.
 | `parts/slot_pusher.py` | `SlotPusher` | Push time, speed |
 | `parts/lift_pusher.py` | `LiftPusher` | Push time, speed |
 | `parts/gate.py` | `Gate` | Open and closed angles |
-| `parts/launcher.py` | `Launcher` | Feeder angles and sweep time, wheel power for players and for the board, spin-up time |
+| `parts/launcher.py` | `Launcher` | Feeder and weight angles and sweep times, wheel power for players and for the board, spin-up time |
 | `parts/base.py` | `Base` | Speed, how far it may turn each way |
 
 Already there to help: `Stepper` moves to a position or until a switch closes, `StopSignal.wait_until()`

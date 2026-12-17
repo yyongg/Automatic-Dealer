@@ -1,0 +1,81 @@
+"""The dealer: a launch wheel (DC motor) and two positional servos that give it one card at a time.
+
+For each card the weight presses the card into the wheel and the feeder pushes it in. Then both go
+back (parked), so the base can turn and the next deck can be pushed in.
+"""
+from time import monotonic
+
+from game.parts import pins
+from game.parts.faults import MachineFault, StopSignal
+from game.parts.hardware import require_measured
+from game.parts.interfaces import Throw
+from game.parts.servo import PulseServo, glide
+
+# launcher_feeder, from python3 -m calibration.show
+FEEDER_FED_US = None
+FEEDER_PARKED_US = None
+FEEDER_SWEEP_SECONDS = None
+
+# launcher_weight, from python3 -m calibration.show
+WEIGHT_DOWN_US = None
+WEIGHT_UP_US = None
+WEIGHT_SWEEP_SECONDS = None
+
+# Launch wheel. Starting guesses: tune them with python3 -m calibration.deal_test
+WHEEL_POWER = {Throw.PLAYER: 0.6, Throw.BOARD: 0.45}  # PWM duty cycle, 0 to 1
+SPINUP_SECONDS = 1.0  # for the wheel to reach a new speed
+CLEAR_SECONDS = 0.3  # for a card to leave the wheel once fed
+
+
+class Launcher:
+    def __init__(self, stop: StopSignal):
+        require_measured("launcher.py", FEEDER_PARKED_US=FEEDER_PARKED_US, FEEDER_FED_US=FEEDER_FED_US,
+                         FEEDER_SWEEP_SECONDS=FEEDER_SWEEP_SECONDS, WEIGHT_UP_US=WEIGHT_UP_US,
+                         WEIGHT_DOWN_US=WEIGHT_DOWN_US, WEIGHT_SWEEP_SECONDS=WEIGHT_SWEEP_SECONDS)
+        from gpiozero import DigitalOutputDevice, PWMOutputDevice
+
+        self.is_parked = False  # unknown until park()
+        self._stop = stop
+        self._feeder = PulseServo(pins.LAUNCHER_FEEDER)
+        self._weight = PulseServo(pins.LAUNCHER_WEIGHT)
+        self._pwm = PWMOutputDevice(pins.LAUNCH_WHEEL_PWM, initial_value=0, frequency=1000)
+        self._in1 = DigitalOutputDevice(pins.LAUNCH_WHEEL_IN1)
+        self._in2 = DigitalOutputDevice(pins.LAUNCH_WHEEL_IN2)
+        self._power = 0.0
+        self._up_to_speed_at = 0.0  # monotonic() time
+
+    def park(self):
+        self._feeder.send(FEEDER_PARKED_US)
+        self._weight.send(WEIGHT_UP_US)
+        self._stop.sleep(max(FEEDER_SWEEP_SECONDS, WEIGHT_SWEEP_SECONDS))
+        self.is_parked = True
+
+    def set_throw(self, throw: Throw):
+        """Start the wheel at the power for this throw. Returns straight away; launch_card waits for it."""
+        power = WHEEL_POWER[throw]
+        if power == self._power:
+            return
+        self._in1.on()
+        self._in2.off()
+        self._pwm.value = power
+        self._power = power
+        self._up_to_speed_at = monotonic() + SPINUP_SECONDS
+
+    def launch_card(self):
+        if not self._power:
+            raise MachineFault("Dealer", "The launch wheel is not spinning: set the throw first")
+        self._stop.sleep(max(0.0, self._up_to_speed_at - monotonic()))
+        self.is_parked = False
+        self._weight.send(WEIGHT_DOWN_US)
+        self._stop.sleep(WEIGHT_SWEEP_SECONDS)
+        glide(self._feeder, FEEDER_PARKED_US, FEEDER_FED_US, FEEDER_SWEEP_SECONDS, self._stop.sleep)
+        self._stop.sleep(CLEAR_SECONDS)
+        self.park()
+
+    def stop(self):
+        """Turn the wheel off. The servos hold where they are: a glide stops partway when STOP is pressed,
+        and a weight left limp could drop onto the deck."""
+        self._pwm.off()
+        self._in1.off()
+        self._in2.off()
+        self._power = 0.0

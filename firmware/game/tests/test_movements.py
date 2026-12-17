@@ -43,6 +43,12 @@ class MovementsTest(unittest.TestCase):
         self.moves.close_gate()
         self.assert_refused(self.moves.push_deck_into_dealer)
 
+    def test_lift_pusher_needs_a_parked_dealer(self):
+        self.moves.move_lift(Level.BOTTOM)
+        self.moves.open_gate()
+        self.hardware.launcher.is_parked = False
+        self.assert_refused(self.moves.push_deck_into_dealer)
+
     def test_cards_are_only_thrown_level_with_the_slots(self):
         self.assert_refused(self.moves.throw_card_into_slot)
 

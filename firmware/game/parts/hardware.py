@@ -31,6 +31,17 @@ class NotWrittenYet(Exception):
     """Some of the files in parts/ are still blank."""
 
 
+class NotCalibrated(NotWrittenYet):
+    """A part file is written, but some of its numbers are not measured yet."""
+
+
+def require_measured(part_file: str, **numbers: float | None):
+    """Refuse to create a part while any of its numbers is still None, rather than guess a pulse."""
+    missing = [name for name, value in numbers.items() if value is None]
+    if missing:
+        raise NotCalibrated(f"parts/{part_file} needs {', '.join(missing)} (see calibration/README.md)")
+
+
 def connect(stop: StopSignal) -> Hardware:
     """Create every real part, e.g. slot_pusher from the class SlotPusher in parts/slot_pusher.py."""
     classes = {}

@@ -12,11 +12,12 @@ BASE_DIR = 7
 BASE_STEP = 8
 
 # Servos
-GATE = 19
-SHUFFLER_FEEDER = 27
-LAUNCHER_FEEDER = 18
-SLOT_PUSHER = 17
+GATE = 12
 LIFT_PUSHER = 22
+LAUNCHER_WEIGHT = 17  # presses the card into the launch wheel
+LAUNCHER_FEEDER = 27  # feeds the card into the launch wheel
+SHUFFLER_FEEDER = None  # was 27, now the launcher feeder's
+SLOT_PUSHER = None  # was 17, now the launcher weight's
 SLOT_ROLLER = None  # 9 or 11 in the pin diagram, 10 in motor_controlling/
 
 # Launch wheel (DC motor)
@@ -24,10 +25,10 @@ LAUNCH_WHEEL_PWM = 13
 LAUNCH_WHEEL_IN1 = 5
 LAUNCH_WHEEL_IN2 = 6
 
-# Limit switches. These pins are a proposal: nothing is wired yet.
-# Wire each switch between its pin and GND, never to 5 V.
-LIFT_AT_SLOTS_SWITCH = 2
+# Limit switches. Wire each switch between its pin and GND, never to 5 V.
+LIFT_PUSHER_HOME_SWITCH = 2
+# The rest are a proposal: nothing else is wired yet.
+LIFT_AT_SLOTS_SWITCH = None  # was 2, now the lift pusher's switch
 LIFT_AT_BOTTOM_SWITCH = 3
-SLOTS_HOME_SWITCH = 12
+SLOTS_HOME_SWITCH = None  # was 12, now the gate's
 SLOT_PUSHER_HOME_SWITCH = 16
-LIFT_PUSHER_HOME_SWITCH = 26
