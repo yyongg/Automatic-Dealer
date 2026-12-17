@@ -5,6 +5,11 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 
+try:
+    import readline  # noqa: F401 (gives the prompt up-arrow history on the Pi)
+except ImportError:  # not on Windows
+    pass
+
 from game.parts import pins
 from game.parts.servo import MAX_US, MIN_US, PulseServo, glide  # noqa: F401 (glide is used by the scripts)
 

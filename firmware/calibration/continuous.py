@@ -24,7 +24,7 @@ RETRACT_LIMIT = 10  # seconds to retract before giving up, until a push time is 
 
 class ContinuousSession(Session):
     HELP = Session.HELP + """
-  stop          go to neutral (or 1500 if neutral is not saved)
+  stop          stop: neutral for a moment, then no pulses at all
   save NAME     save the current pulse, or the last run's if stopped ({names})
   run P S       send pulse P (a saved name or us) for S seconds, then stop"""
     PUSHER_HELP = """
@@ -50,7 +50,12 @@ class ContinuousSession(Session):
         return saved(self.name).get("neutral_us", 1500)
 
     def stop(self):
-        self.send(self.neutral())
+        """Brake at neutral, then stop sending pulses. With no pulses a continuous servo stands still,
+        even if neutral is a little off."""
+        if self.servo.pulse_us is not None:
+            self.send(self.neutral())
+            time.sleep(0.06)
+        self.release()
 
     def save(self, name: str):
         if name == "push" and self._switch:
@@ -120,10 +125,7 @@ class ContinuousSession(Session):
         self.stop()
 
     def finish(self):
-        if self.servo.pulse_us is not None:
-            self.stop()
-            time.sleep(0.1)  # let it stop before the pulses do, or it may coast
-        self.release()
+        self.stop()
         if self._switch:
             self._switch.close()
 
