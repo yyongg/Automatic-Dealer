@@ -1,7 +1,7 @@
 """Raspberry Pi poker chip tracker with a four-button Tkinter UI.
 
 Players act from their own pucks over LoRa (see rf_receiver.py for the radio
-protocol). Run with --rf to listen on /dev/serial0.
+protocol). Run with --rf to listen on /dev/ttyAMA0.
 """
 
 from dataclasses import dataclass
@@ -385,9 +385,9 @@ def main():
     gpio_mode.add_argument("--gpio", type=int, nargs=4,
                         metavar=("LEFT", "RIGHT", "OK", "BACK"),
                         help="Optional BCM GPIO pins for four active-low buttons")
-    parser.add_argument("--rf", nargs="?", const="/dev/serial0", metavar="PORT",
+    parser.add_argument("--rf", nargs="?", const="/dev/ttyAMA0", metavar="PORT",
                         help="Take player puck presses from an RYLR998 on PORT "
-                             "(default /dev/serial0)")
+                             "(default /dev/ttyAMA0)")
     parser.add_argument("--debug-rf", action="store_true",
                         help="Print every message from the RF module")
     args = parser.parse_args()

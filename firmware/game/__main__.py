@@ -13,8 +13,8 @@ from game.screen.screen import Screen
 def main():
     parser = argparse.ArgumentParser(prog="python3 -m game", description="The House: automatic poker dealer")
     parser.add_argument("--simulate", action="store_true", help="use a pretend machine instead of the motors")
-    parser.add_argument("--rf", nargs="?", const="/dev/serial0", metavar="PORT",
-                        help="listen to the pucks on PORT (default /dev/serial0)")
+    parser.add_argument("--rf", nargs="?", const="/dev/ttyAMA0", metavar="PORT",
+                        help="listen to the pucks on PORT (default /dev/ttyAMA0)")
     parser.add_argument("--debug-rf", action="store_true", help="print every message from the radio")
     parser.add_argument("--fullscreen", action="store_true")
     args = parser.parse_args()

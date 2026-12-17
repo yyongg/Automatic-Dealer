@@ -4,13 +4,19 @@ Wiring (RYLR998 runs on 3.3 V, the same logic level as the Pi):
     RYLR998 VDD -> Pi 3.3 V (pin 1)      RYLR998 GND -> Pi GND (pin 6)
     RYLR998 TXD -> Pi GPIO15 / RXD (pin 10)
     RYLR998 RXD -> Pi GPIO14 / TXD (pin 8)
-Enable the port with `sudo raspi-config` -> Interface Options -> Serial Port:
-login shell over serial = No, serial hardware = Yes. Then it is /dev/serial0.
+On a Raspberry Pi 5 these header pins are UART0, /dev/ttyAMA0 (/dev/serial0 is
+the separate debug connector). Enable it, then reboot:
+    add `dtparam=uart0=on` to /boot/firmware/config.txt
+    remove `console=serial0,115200` from /boot/firmware/cmdline.txt
 Install pyserial with `sudo apt install python3-serial`.
+
+Every puck and the Pi must use an RYLR998; the older RYLR896 rejects these
+radio settings (NETWORKID=18, preamble 12).
 
 Radio protocol
 --------------
-Each puck sends one LoRa message per button press, broadcast to address 0:
+Puck N's radio has address N+1 (1-8); the Pi's radio is address 0. Each puck
+sends one LoRa message per button press, broadcast (destination 0) to every module:
 
     puck<N>:<ACTION>        e.g. "puck3:RAISE"
 
@@ -26,7 +32,7 @@ The module passes each message to the Pi as
     +RCV=<sender address>,<length>,<data>,<RSSI>,<SNR>
 
 Run this file on its own to check the radio link:
-    python3 rf_receiver.py --port /dev/serial0
+    python3 rf_receiver.py
 """
 
 import re
@@ -34,13 +40,14 @@ from dataclasses import dataclass
 
 PUCK_ACTIONS = ("CALL", "RAISE", "FOLD", "DEAL")
 MAX_PUCKS = 8
-DEFAULT_PORT = "/dev/serial0"
+DEFAULT_PORT = "/dev/ttyAMA0"  # Pi 5 header UART (GPIO14/15)
 DEFAULT_BAUD = 115200  # RYLR998 factory default
 
 # Radio settings, sent to the module at every start-up. They must match the pucks:
 # rf_config in firmware/puck-transmitter/Core/Src/transmitter.c
 RADIO_CONFIG = (
     "AT",  # just checks the module answers (+OK)
+    "AT+ADDRESS=0",  # the pucks use 1-8
     "AT+NETWORKID=18",
     "AT+BAND=915000000",
     "AT+PARAMETER=9,7,1,12",
@@ -119,11 +126,7 @@ class RfReceiver:
         log(f"Listening on {port} at {baud} baud")
 
     def _configure(self):
-        """Send RADIO_CONFIG. The +OK replies are logged by _run.
-
-        The pucks broadcast to address 0, so this module's own address does
-        not matter and is left alone.
-        """
+        """Send RADIO_CONFIG. The +OK replies are logged by _run."""
         for command in RADIO_CONFIG:
             self.serial.write(command.encode("ascii") + b"\r\n")
             if self._stop.wait(0.2):  # the module takes one command at a time

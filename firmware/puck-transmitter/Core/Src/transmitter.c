@@ -10,7 +10,9 @@
   * The Raspberry Pi side is firmware/lcd_screen/rf_receiver.py.
   *
   * Buttons 1-4: PA1-PA4 (pins 6-9), active low (press shorts to GND).
-  * RF module:   USART1 TX on PA9 (pin 19) -> module RXD. Transmit only.
+  * RF module:   REYAX RYLR998 only. USART1 TX on PA9 (pin 19) -> module RXD. Transmit only.
+  *              The older RYLR896 does not work: it rejects NETWORKID=18 and preamble 12,
+  *              and the puck can't see the +ERR, so it silently sends on other settings.
   * Heartbeat LED (D4, PA15) is lit while a message is being sent.
   */
 #include "main.h"
@@ -22,23 +24,27 @@
 #define RF_DEST  0                    /* LoRa destination address, 0 = broadcast to all */
 
 /* Radio settings, sent to the module at every power-up. They must be the same on the
-   receiver: firmware/lcd_screen/rf_receiver.py (Pi) and
-   firmware/Puck tester code/transmitter_code (Arduino). */
+   receiver: RADIO_CONFIG in firmware/lcd_screen/rf_receiver.py (Pi). These are the
+   RYLR998 factory defaults; sending them undoes any setting changed by hand. */
 static const char *const rf_config[] = {
   "AT\r\n",                          /* absorbs any garbage byte from power-up */
-  "AT+NETWORKID=18\r\n",
+  "AT+NETWORKID=18\r\n",             /* 3-15 or 18 */
   "AT+BAND=915000000\r\n",           /* Hz */
-  "AT+PARAMETER=9,7,1,12\r\n",       /* spreading factor, bandwidth, coding rate, preamble */
+  "AT+PARAMETER=9,7,1,12\r\n",       /* SF9, 125 kHz, coding rate 4/5, preamble 12 */
 };
 
 /* Seat this puck belongs to, 0-7 (puck 0 is Player 1). Change it before flashing
    each puck, or build with -DPUCK_ID=<n>. */
 #ifndef PUCK_ID
-#define PUCK_ID  0
+#define PUCK_ID  2
 #endif
 #if PUCK_ID < 0 || PUCK_ID > 7
 #error "PUCK_ID must be 0-7"
 #endif
+
+/* This puck's own LoRa address, 1-8. Every module ships as address 0, and the Pi's
+   receiver keeps 0, so each puck gets a distinct, non-zero address. */
+#define RF_ADDRESS  (PUCK_ID + 1)
 
 static const uint16_t button_pins[4] = {GPIO_PIN_1, GPIO_PIN_2, GPIO_PIN_3, GPIO_PIN_4};
 static const char *const button_actions[4] = {"CALL", "RAISE", "FOLD", "DEAL"};
@@ -93,7 +99,8 @@ static void RF_Write(const char *cmd)
   while (!(USART1->ISR & USART_ISR_TC)) {}
 }
 
-/* Apply rf_config. The replies can't be read, so wait a fixed time after each command. */
+/* Apply rf_config, then set this puck's address. The replies can't be read, so wait
+   a fixed time after each command. */
 static void RF_Configure(void)
 {
   HAL_Delay(500);                     /* let the module finish booting */
@@ -102,6 +109,11 @@ static void RF_Configure(void)
     RF_Write(rf_config[i]);
     HAL_Delay(200);
   }
+
+  char cmd[24];
+  snprintf(cmd, sizeof cmd, "AT+ADDRESS=%d\r\n", RF_ADDRESS);
+  RF_Write(cmd);
+  HAL_Delay(200);
 }
 
 /* Send msg over LoRa with the RYLR998 command: AT+SEND=<address>,<length>,<data> */

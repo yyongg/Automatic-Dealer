@@ -32,7 +32,8 @@ last press was ignored.
 
 ### Radio messages
 
-Each press sends one message, broadcast to LoRa address 0:
+Puck N's radio uses LoRa address N+1 (1 to 8), and the Pi's uses 0. Each press sends one
+message, broadcast (destination 0) to every module:
 
 ```
 puck<N>:<ACTION>        e.g. puck3:RAISE
@@ -63,13 +64,21 @@ or build with `-DPUCK_ID=<n>`. Give every puck a different ID.
    | TXD | GPIO15 / RXD (pin 10) |
    | RXD | GPIO14 / TXD (pin 8) |
 
-2. Run `sudo raspi-config` → Interface Options → Serial Port: login shell over serial **No**,
-   serial hardware **Yes**. The port is then `/dev/serial0`.
+   Every puck and the Pi must use an RYLR998. The older RYLR896 rejects the radio
+   settings, and a puck can't tell, so its presses never arrive.
+2. Enable the header UART. On a Raspberry Pi 5 it is `/dev/ttyAMA0` (`/dev/serial0` is the
+   separate debug connector):
+
+   ```
+   echo "dtparam=uart0=on" | sudo tee -a /boot/firmware/config.txt
+   sudo sed -i 's/console=serial0,115200 //' /boot/firmware/cmdline.txt
+   sudo reboot
+   ```
 3. Install pyserial: `sudo apt install python3-serial`.
 4. Check the radio link. This prints every press it receives:
 
    ```
-   python3 firmware/lcd_screen/rf_receiver.py --port /dev/serial0
+   python3 firmware/lcd_screen/rf_receiver.py
    ```
 
 5. Run the game with puck input:
@@ -78,7 +87,7 @@ or build with `-DPUCK_ID=<n>`. Give every puck a different ID.
    python3 firmware/lcd_screen/lcd.py --rf --fullscreen
    ```
 
-   `--rf` uses `/dev/serial0`; pass a port to use another one (`--rf /dev/ttyUSB0`).
+   `--rf` uses `/dev/ttyAMA0`; pass a port to use another one (`--rf /dev/ttyUSB0`).
    Add `--debug-rf` to print every message from the module.
 
 The touchscreen buttons, keyboard and GPIO buttons still work alongside the pucks.
