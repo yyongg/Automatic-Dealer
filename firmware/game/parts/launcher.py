@@ -1,7 +1,8 @@
 """The dealer: a launch wheel (DC motor) and two positional servos that give it one card at a time.
 
-For each card the weight presses the card into the wheel and the feeder pushes it in. Then both go
-back (parked), so the base can turn and the next deck can be pushed in.
+For each card the weight presses the card into the wheel, then the feeder pushes it in and comes back.
+The weight stays down until the feeder is back, then lifts (parked), so the base can turn and the next
+deck can be pushed in.
 """
 from time import monotonic
 
@@ -69,10 +70,11 @@ class Launcher:
         self._stop.sleep(max(0.0, self._up_to_speed_at - monotonic()))
         self.is_parked = False
         self._weight.send(WEIGHT_DOWN_US)
-        self._stop.sleep(WEIGHT_MOVE_SECONDS)
+        self._stop.sleep(WEIGHT_MOVE_SECONDS)  # the feeder starts only once the weight is down
         glide(self._feeder, FEEDER_PARKED_US, FEEDER_FED_US, FEEDER_SWEEP_SECONDS, self._stop.sleep)
         self._stop.sleep(WHEEL_CLEAR_SECONDS)
-        self.park()
+        glide(self._feeder, FEEDER_FED_US, FEEDER_PARKED_US, FEEDER_SWEEP_SECONDS, self._stop.sleep)
+        self.park()  # the weight lifts only now, with the feeder back
 
     def stop(self):
         """Turn the wheel off. The servos hold where they are: a glide stops partway when STOP is pressed,

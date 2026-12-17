@@ -11,7 +11,8 @@ folder:
    player's seat, then save player. Do the same for the board, then save board.
 3. Timing: spinup 0.5 waits less for the wheel before each throw. Lower it until the first card
    falls short, go back up a step, and save spinup. clear works the same way for the wait after the
-   feed, before the weight and feeder go back: too short and the card gets dragged back.
+   feed, before the feeder goes back: too short and the card gets dragged back.
+   The weight stays down from before the feed until the feeder is back, then lifts.
 4. q, then python3 -m calibration.show, and paste the launch_wheel numbers into game/parts/launcher.py.
 """
 import argparse
@@ -31,7 +32,7 @@ HELP = """\
   reverse       swap the wheel's direction (saved straight away)
   throw P       spin up at power P, throw one card, then stop
   spinup S      seconds to wait for the wheel before throwing
-  clear S       seconds to wait after the feed before the weight and feeder go back
+  clear S       seconds to wait after the feed before the feeder goes back
   save NAME     player or board: the last throw's power. spinup or clear: the current wait
   show          print what is saved
   help          print this
@@ -85,10 +86,11 @@ class Wheel:
             self.spin(power)
             time.sleep(self.spinup)
             self.weight.send(self.down_us)
-            time.sleep(self.weight_seconds)
+            time.sleep(self.weight_seconds)  # the feeder starts only once the weight is down
             glide(self.feeder, self.parked_us, self.fed_us, self.feed_seconds)
             time.sleep(self.clear)
-        finally:
+            glide(self.feeder, self.fed_us, self.parked_us, self.feed_seconds)  # weight still down
+        finally:  # weight up last, then the wheel stops
             self.park()
             self.stop()
         self.last_throw = power
