@@ -44,10 +44,9 @@
 
   <h3>What failed</h3>
   <p>
-    On our perf board, the 5 V servo rail bridged into the 12 V motor rail. That put 12 V onto parts that
+    On our perf board, a loose wire connection briefly bridged the 5 V rail and the the 12 V motor rail. That put 12 V onto parts that
     run on 5 V and damaged the Raspberry Pi and our motor drivers, which ended our testing. If we built it
-    again, we would put the two rails on separate boards with connectors that cannot be swapped, fuse each
-    rail, and check every rail with a multimeter before plugging in the Pi.
+    again, we would fuse each rail to create overcurrent protection.
   </p>
 </section>
 
