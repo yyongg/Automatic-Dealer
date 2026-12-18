@@ -37,12 +37,13 @@ python3 -m unittest discover -t . -s game/tests</pre>
 
 <section id="structure">
   <h2>Program structure</h2>
-  <p>The program runs three threads, so a slow movement never freezes the screen:</p>
-  <ul>
-    <li><b>Screen thread</b> (Tkinter): draws the window and runs the game loop. It must never wait, so it checks the machine and the radio every 20 ms.</li>
-    <li><b>Machine thread:</b> the only code that moves anything. It runs one command at a time; a shuffle can take minutes here without affecting the screen.</li>
-    <li><b>Radio thread:</b> reads the RYLR998 and puts each puck press on a queue for the game loop.</li>
-  </ul>
+  <p>
+    The program runs three threads, so a slow movement never freezes the screen. The screen thread
+    (Tkinter) draws the window and runs the game loop. It must never wait, so it checks the machine and the
+    radio every 20 ms. The machine thread is the only code that moves anything. It runs one command at a
+    time, so a shuffle can take minutes there without affecting the screen. The radio thread reads the
+    RYLR998 and puts each puck press on a queue for the game loop.
+  </p>
   <p>The code is split into layers, and each layer only uses the ones below it:</p>
   <table>
     <thead>
@@ -115,15 +116,19 @@ python3 -m unittest discover -t . -s game/tests</pre>
 
 <section id="safety">
   <h2>Timing and failure handling</h2>
-  <ul>
-    <li><b>Speed:</b> the screen thread checks the machine and the radio every 20 ms, so presses feel immediate even while a motor is running.</li>
-    <li><b>Presses during movement:</b> betting presses are ignored while the machine moves, and only count from the player whose turn it is. Anyone else sees a message saying why.</li>
-    <li><b>Jams:</b> every move toward a limit switch has a time limit. If the switch doesn't close in time, every motor stops, the screen names the step that failed, and after a person clears the jam the machine homes again and continues. Chips and bets are kept.</li>
-    <li><b>Unsafe moves:</b> <code>movements.py</code> refuses moves that could break something, for example moving a lift while a pusher is out.</li>
-    <li><b>Stop:</b> the stop signal is checked at every motor step and servo wait.</li>
-    <li><b>Missing radio:</b> if the radio can't be opened, the game warns and runs without pucks, using the touchscreen buttons instead.</li>
-    <li><b>Uncalibrated parts:</b> a part refuses to start while any of its measured numbers is missing, rather than guessing a servo position.</li>
-  </ul>
+  <p>
+    Because the screen thread checks the machine and the radio every 20 ms, presses feel immediate even
+    while a motor is running. Betting presses are ignored while the machine moves, and only count from the
+    player whose turn it is; anyone else sees a message saying why. Every move toward a limit switch has a
+    time limit. If the switch doesn't close in time, every motor stops and the screen names the step that
+    failed. After a person clears the jam, the machine homes again and continues, and chips and bets are kept.
+  </p>
+  <p>
+    <code>movements.py</code> refuses moves that could break something, such as moving a lift while a pusher
+    is out, and the stop signal is checked at every motor step and servo wait. If the radio can't be opened,
+    the game warns and runs without pucks, using the touchscreen buttons instead. A part also refuses to
+    start while any of its measured numbers is missing, rather than guessing a servo position.
+  </p>
 </section>
 
 <section id="motion">
@@ -209,26 +214,22 @@ python3 -m unittest discover -t . -s game/tests</pre>
 
 <section id="dependencies">
   <h2>Dependencies</h2>
-  <p>Raspberry Pi:</p>
-  <ul>
-    <li>Raspberry Pi 5 running Raspberry Pi OS, with Python 3</li>
-    <li><a href="https://gpiozero.readthedocs.io/">gpiozero</a> for motors, servos, and switches (<code>sudo apt install python3-gpiozero</code>)</li>
-    <li><a href="https://github.com/raspberrypi/picamera2">Picamera2</a> and libcamera for the camera (<code>sudo apt install python3-picamera2</code>)</li>
-    <li><a href="https://pyserial.readthedocs.io/">pyserial</a> for the radio (<code>sudo apt install python3-serial</code>)</li>
-    <li>OpenCV (<code>opencv-python</code>) and NumPy (<code>pip install -r requirements.txt</code>)</li>
-    <li>Tkinter for the screen (included with Python on Raspberry Pi OS)</li>
-    <li>The header UART turned on: <code>dtparam=uart0=on</code> in <code>/boot/firmware/config.txt</code></li>
-  </ul>
-  <p>Puck:</p>
-  <ul>
-    <li>STM32CubeIDE with the STM32G4 HAL (project file: <code>puck-transmitter.ioc</code>)</li>
-    <li>An ST-Link programmer on the SWD header</li>
-  </ul>
-  <p>Other tools:</p>
-  <ul>
-    <li>KiCad for the puck PCB, with the Interactive HTML BOM plugin</li>
-    <li>Onshape for CAD</li>
-  </ul>
+  <p>
+    The machine runs on a Raspberry Pi 5 with Raspberry Pi OS and Python 3. It uses
+    <a href="https://gpiozero.readthedocs.io/">gpiozero</a> for the motors, servos, and switches,
+    <a href="https://github.com/raspberrypi/picamera2">Picamera2</a> and libcamera for the camera,
+    <a href="https://pyserial.readthedocs.io/">pyserial</a> for the radio, OpenCV and NumPy for card
+    recognition, and Tkinter for the screen, which comes with Python on Raspberry Pi OS. The header UART
+    also has to be turned on by adding <code>dtparam=uart0=on</code> to <code>/boot/firmware/config.txt</code>.
+    To install the rest, run these from the top of the repository:
+  </p>
+<pre>sudo apt install python3-gpiozero python3-picamera2 python3-serial
+pip install -r requirements.txt</pre>
+  <p>
+    The puck firmware is built in STM32CubeIDE with the STM32G4 HAL (project file:
+    <code>puck-transmitter.ioc</code>) and flashed with an ST-Link programmer on the SWD header. We designed
+    the puck PCB in KiCad, using the Interactive HTML BOM plugin, and did the CAD in Onshape.
+  </p>
 </section>
 
 </main>

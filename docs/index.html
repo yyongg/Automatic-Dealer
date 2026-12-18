@@ -37,13 +37,13 @@
   </p>
 
   <h3>Objectives</h3>
-  <ul>
-    <li>Shuffle a full deck by throwing cards one at a time into random slots, then restacking them.</li>
-    <li>Deal exactly one card at a time with a pair of spinning rollers.</li>
-    <li>Turn the whole machine to face whichever player gets the next card.</li>
-    <li>Let players bet from wireless pucks, and show the game on a touchscreen instead of using chips.</li>
-    <li>Stretch goal: read each card with a camera, so the machine knows the order of the deck.</li>
-  </ul>
+  <p>
+    We set out to build a machine that shuffles a full deck by throwing cards one at a time into random
+    slots and then restacking them, deals exactly one card at a time with a pair of spinning rollers, and
+    turns to face whichever player gets the next card. Players bet from wireless pucks, and the game is
+    shown on a touchscreen instead of with chips. Our stretch goal was to read each card with a camera, so
+    the machine would know the order of the deck.
+  </p>
 
   <h3>Results</h3>
   <div class="status">
@@ -54,14 +54,14 @@
       the end of the semester.
     </p>
   </div>
-  <p>Before the short, our last integrated prototype could do the following:</p>
-  <ul>
-    <li>The dealer fed and ejected single cards from the bottom of the deck.</li>
-    <li>The weight system lifted and lowered the weight that keeps pressure on the deck.</li>
-    <li>The whole machine turned on its lazy susan bearing, driven by a stepper motor.</li>
-    <li>The camera identified a card from a photo of its corner, by matching it against 52 training photos (one per card). We did not get to measure its accuracy over a full deck.</li>
-    <li>The game software ran full hands of Hold'em, from shuffling to showdown, on a simulated machine. All 27 of its automated tests that run on a laptop pass.</li>
-  </ul>
+  <p>
+    Before the short, our last integrated prototype could feed and eject single cards from the bottom of
+    the deck, lift and lower the weight that keeps pressure on the deck, and turn the whole machine on its
+    lazy susan bearing with a stepper motor. The game software ran full hands of Hold'em, from shuffling to
+    showdown, on a simulated machine, and all 27 of its automated tests that run on a laptop pass. The
+    camera identified a card from a photo of its corner by matching it against 52 training photos, one per
+    card, but we did not get to measure its accuracy over a full deck.
+  </p>
   <p>
     The shuffler, both scissor lifts, and the card pushers were built and mounted, but the game software
     never drove them: the code for those parts was still empty when the electronics failed. The camera
@@ -107,19 +107,30 @@
 <section id="system">
   <h2>System diagram</h2>
   <figure>
-    <a href="media/system_diagram.svg"><img src="media/system_diagram.svg" alt="System diagram: two batteries feed a buck converter, a boost converter and a UBEC; a Raspberry Pi 5 running the game software drives stepper drivers, an H-bridge, eight servos and reads six limit switches; a touchscreen, camera and LoRa radio connect to the Pi; player pucks send button presses by radio; a strip at the bottom shows the path of the cards"></a>
-    <figcaption>Power, data, software, and the path of the cards through the final machine. Click to enlarge.</figcaption>
+    <a href="media/sprint%203/system_diagram.png"><img src="media/sprint%203/system_diagram.png" alt="Sprint 3 system diagram: a four-cell battery feeds a 12 V buck converter and a 5 V UBEC; a Raspberry Pi sends signals to three stepper drivers, two H-bridges and two servos, and reads six limit switches; a player puck sends button presses through an ultrasonic transmitter and receiver; the motors move the scissor lifts, turn the chassis, and move the cards"></a>
+    <figcaption>
+      Our system diagram from sprint 3. Click to enlarge. The final machine changed in a few ways: the
+      pucks use LoRa radio instead of ultrasonic, the motors and the Pi have separate battery packs, a boost
+      converter gives one stepper 24 V, there is one DC motor (the dealer) and eight servos, and a
+      touchscreen and a camera also connect to the Pi.
+    </figcaption>
   </figure>
 
   <h3>How a deck moves through the machine</h3>
-  <ol>
-    <li><b>Load.</b> The deck goes onto lift 1, the main scissor lift, at the top of the machine.</li>
-    <li><b>Shuffle.</b> Lift 1 lowers until it is level with the card slots. For each card, the software picks a random slot and the slot lift moves it into line. The feeder pushes one card into the spinning roller, which throws it into that slot.</li>
-    <li><b>Restack.</b> The slot pusher pushes all four stacks back onto lift 1. Steps 2 and 3 repeat for each shuffle pass (three by default).</li>
-    <li><b>Transfer.</b> Lift 1 lowers to the bottom, the gate opens, and the lift pusher moves the deck into the dealer. The pusher returns to its limit switch, the gate closes, and lift 1 rises again.</li>
-    <li><b>Deal.</b> The base turns to face a player. The weight drops onto the deck, the feeder pushes the bottom card into the spinning rollers, and the rollers launch it. This repeats for each card the game needs.</li>
-    <li><b>Collect.</b> After the hand, the dealer ejects the rest of the deck and the cycle starts again.</li>
-  </ol>
+  <p>
+    The deck is loaded onto lift 1, the main scissor lift, at the top of the machine. To shuffle, lift 1
+    lowers until it is level with the card slots. For each card, the software picks a random slot, the slot
+    lift moves that slot into line, and the feeder pushes one card into the spinning roller, which throws it
+    into the slot. The slot pusher then pushes all four stacks back onto lift 1. This repeats for each
+    shuffle pass, three by default.
+  </p>
+  <p>
+    To get the deck into the dealer, lift 1 lowers to the bottom, the gate opens, and the lift pusher slides
+    the deck across. The pusher returns to its limit switch, the gate closes, and lift 1 rises again. For
+    each card the game needs, the base turns to face a player, the weight drops onto the deck, the feeder
+    pushes the bottom card into the spinning rollers, and the rollers launch it. After the hand, the dealer
+    ejects the rest of the deck and the cycle starts again.
+  </p>
 </section>
 
 <section id="process">
@@ -139,11 +150,12 @@
   </p>
 
   <h3>Sprint 1: goals and architecture</h3>
-  <p>We set two levels of goals:</p>
-  <ul>
-    <li><b>Aspirational:</b> shuffle cards into any chosen order; rotate and deal to up to 6 players; control betting and card requests through pucks; show betting information on a screen on the machine.</li>
-    <li><b>Minimum viable product:</b> a simple shuffle, rotating and dealing cards, and betting on a digital display.</li>
-  </ul>
+  <p>
+    We set two levels of goals. Our aspirational goal was to shuffle cards into any chosen order, rotate and
+    deal to up to six players, take bets and card requests from pucks, and show betting information on a
+    screen on the machine. Our minimum viable product was a simple shuffle, rotating and dealing cards, and
+    betting on a digital display.
+  </p>
   <p>
     We sketched an MVP and a "dream" system architecture, and each member took one subsystem. By the end
     of the sprint we had an early shuffler prototype, card-recognition code, and a first puck schematic
@@ -209,42 +221,56 @@
   </p>
 
   <h3>Design decisions</h3>
-  <dl>
-    <dt>Dealing from the bottom of the deck</dt>
-    <dd>Feeding from the top needs springs that press the deck against the rollers, and that pressure changes as the deck shrinks. Feeding from the bottom lets gravity, plus a weight on top, do that job. Details on the <a href="mechanical.html#dealer">mechanical page</a>.</dd>
-
-    <dt>Shuffling into random slots</dt>
-    <dd>Throwing cards one at a time into slots lets the software choose where every card goes. With the camera, the same hardware could put the deck into any order we choose, which was our stretch goal (<a href="software.html#sorting">sorting algorithm</a>).</dd>
-
-    <dt>Radio instead of ultrasonic for the pucks</dt>
-    <dd>Our first plan was to locate each puck by timing an ultrasonic ping at two receivers on the machine. In testing, the ultrasonic system was hard to debug and the modules were noisy, so we switched to LoRa radio modules (RYLR998), which simply deliver each button press. Radio cannot tell the machine which direction a press came from, so the machine now learns where each player sits at the start of a game: the base turns slowly, and each player presses a button when the dealer faces them.</dd>
-
-    <dt>Raspberry Pi instead of a microcontroller</dt>
-    <dd>We chose a Raspberry Pi over a microcontroller such as an Arduino because it supports a touchscreen and a camera directly. One board could run the touchscreen, the image processing, and the game, and drive the motors as well.</dd>
-
-    <dt>Fixed roller speed instead of PID control</dt>
-    <dd>Our sprint 3 plan used PID control to hold the dealer's roller speed. The DC motor has no speed sensor, so the final code runs it at a fixed power with a spin-up delay, with one setting for players and a lower one for the board.</dd>
-
-    <dt>Writing the software against a simulator</dt>
-    <dd>The game talks to the machine through a small set of commands. A simulated machine answers those commands on a laptop, so we could finish and test the game before the hardware was ready.</dd>
-  </dl>
+  <p>
+    <b>Dealing from the bottom of the deck.</b> Feeding from the top needs springs that press the deck
+    against the rollers, and that pressure changes as the deck shrinks. Feeding from the bottom lets gravity,
+    plus a weight on top, do that job. The <a href="mechanical.html#dealer">mechanical page</a> has the details.
+  </p>
+  <p>
+    <b>Shuffling into random slots.</b> Throwing cards one at a time into slots lets the software choose
+    where every card goes. With the camera, the same hardware could put the deck into any order we choose,
+    which was our stretch goal (see the <a href="software.html#sorting">sorting algorithm</a>).
+  </p>
+  <p>
+    <b>Radio instead of ultrasonic for the pucks.</b> Our first plan was to locate each puck by timing an
+    ultrasonic ping at two receivers on the machine. In testing, the ultrasonic system was hard to debug
+    and the modules were noisy, so we switched to LoRa radio modules (RYLR998), which simply deliver each
+    button press. Radio cannot tell the machine which direction a press came from, so the machine now learns
+    where each player sits at the start of a game: the base turns slowly, and each player presses a button
+    when the dealer faces them.
+  </p>
+  <p>
+    <b>Raspberry Pi instead of a microcontroller.</b> We chose a Raspberry Pi over a microcontroller such as
+    an Arduino because it supports a touchscreen and a camera directly. One board could run the touchscreen,
+    the image processing, and the game, and drive the motors as well.
+  </p>
+  <p>
+    <b>Fixed roller speed instead of PID control.</b> Our sprint 3 plan used PID control to hold the dealer's
+    roller speed. The DC motor has no speed sensor, so the final code runs it at a fixed power with a
+    spin-up delay, with one setting for players and a lower one for the board.
+  </p>
+  <p>
+    <b>Writing the software against a simulator.</b> The game talks to the machine through a small set of
+    commands. A simulated machine answers those commands on a laptop, so we could finish and test the game
+    before the hardware was ready.
+  </p>
 
   <h3>What we would do differently</h3>
-  <ul>
-    <li>Keep the 5 V and 12 V rails on separate boards, put a fuse on each rail, and check every rail with a multimeter before connecting the Pi. A spare Pi and spare drivers would also have let us recover from the short.</li>
-    <li>Start integration earlier. We only began driving the real mechanisms from the game software in the last week.</li>
-  </ul>
+  <p>
+    We would keep the 5 V and 12 V rails on separate boards, put a fuse on each rail, and check every rail
+    with a multimeter before connecting the Pi. A spare Pi and spare drivers would also have let us recover
+    from the short. We would also start integration earlier, since we only began driving the real mechanisms
+    from the game software in the last week.
+  </p>
 </section>
 
 <section id="team">
   <h2>Team</h2>
-  <ul>
-    <li>Akil (ECE): puck PCB design and firmware</li>
-    <li>Matthew (ECE): screen and motor control integration</li>
-    <li>Will (MechE): shuffling mechanism</li>
-    <li>Yixin (MechE): dealing mechanism, scissor lift, and deck pusher</li>
-    <li>Yong (ECE): camera integration and card recognition</li>
-  </ul>
+  <p>
+    Akil (ECE) designed the puck PCB and wrote its firmware. Matthew (ECE) integrated the screen and motor
+    control. Will (MechE) built the shuffling mechanism. Yixin (MechE) built the dealing mechanism, the
+    scissor lift, and the deck pusher. Yong (ECE) worked on camera integration and card recognition.
+  </p>
   <p>
     We chose not to assign a team lead. Each member owned their own subsystem and shared in project
     decisions, presentations, and deliverables.
