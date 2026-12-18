@@ -162,18 +162,25 @@ python3 -m unittest discover -t . -s game/tests</pre>
 <section id="camera">
   <h2>Card recognition</h2>
   <p>
+    Finding a place for the camera was the first problem. It has to see the card from under lift 1, where
+    there is little room for a good view. Yixin found a spot that shows the top corner of the card, but at
+    an angle, so the box the code reads is a parallelogram instead of a rectangle. Three LEDs light the card,
+    and we calibrated the shutter time, focus, and white balance so the card is always clearly in view.
+    Because the box is fixed, lift 1 has to bring each card down to the same position every time.
+  </p>
+  <p>
     <a href="https://github.com/yyongg/Automatic-Dealer/blob/main/firmware/camera/train.py">train.py</a>
-    first asks us to click the four corners of a box around the rank and suit in a card's corner. Then it
-    records one photo of each of the 52 cards, cropped to that box and straightened.
+    first asks us to click the four corners of the box around the rank and suit in a card's corner. Then it
+    records one photo of each of the 52 cards from the mounted camera, cropped to that box and straightened.
     <a href="https://github.com/yyongg/Automatic-Dealer/blob/main/firmware/camera/recognize.py">recognize.py</a>
     crops a new photo the same way, shrinks it, and compares it in colour against every training photo with
     OpenCV template matching. The best match wins if its score is at least 0.7 out of 1; otherwise it
     reports no card. Matching in colour helps tell red suits from black ones.
   </p>
   <p>
-    Photos are 1280 &times; 720 with fixed exposure, white balance, and focus. Recognition worked on single
-    cards held in front of the camera (see the <a href="index.html#media">overview</a>), but it is triggered
-    by hand and was never connected to the game, and we did not measure its accuracy over a full deck.
+    Photos are 1280 &times; 720 with fixed exposure, white balance, and focus. In testing, it recognized
+    every card correctly as long as the card landed inside the box (see the <a href="index.html#media">overview</a>).
+    Recognition is still triggered by hand and was never connected to the game.
   </p>
 </section>
 
@@ -227,7 +234,7 @@ python3 -m unittest discover -t . -s game/tests</pre>
 pip install -r requirements.txt</pre>
   <p>
     The puck firmware is built in STM32CubeIDE with the STM32G4 HAL (project file:
-    <code>puck-transmitter.ioc</code>) and flashed with an ST-Link programmer on the SWD header. We designed
+    <code>puck-transmitter.ioc</code>) and flashed with an ST-Link V2 on the SWD header. We designed
     the puck PCB in KiCad, using the Interactive HTML BOM plugin, and did the CAD in Onshape.
   </p>
 </section>

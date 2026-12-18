@@ -20,7 +20,7 @@ img, video { max-width: 100%; height: auto; }
 video { display: block; max-height: 520px; background: #000; }
 figure { margin: 1rem 0; }
 figcaption { font-size: 0.9rem; color: #555; }
-figure a { display: block; }  /* diagrams link to their full-size image */
+figure > a { display: block; }  /* diagrams link to their full-size image */
 
 /* Side-by-side photos and videos */
 .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 1rem; align-items: start; }

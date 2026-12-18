@@ -44,9 +44,9 @@
 
   <h3>What failed</h3>
   <p>
-    On our perf board, a loose wire connection briefly bridged the 5 V rail and the the 12 V motor rail. That put 12 V onto parts that
-    run on 5 V and damaged the Raspberry Pi and our motor drivers, which ended our testing. If we built it
-    again, we would fuse each rail to create overcurrent protection.
+    On our perf board, a loose wire briefly bridged the 5 V rail and the 12 V motor rail. That put 12 V onto
+    parts that run on 5 V and damaged the Raspberry Pi and our motor drivers, which ended our testing. If we
+    built it again, we would put a fuse on each rail for overcurrent protection.
   </p>
 </section>
 
@@ -86,9 +86,9 @@
   <p>
     The 5-inch DSI touchscreen connects to the Raspberry Pi 5's DSI port with a 500 mm cable, so the screen
     can sit on the outside of the machine. Touch input comes back over the same cable. The Raspberry Pi
-    Camera Module 3 is on the Pi's CSI port, pointed at the corner of the card. Its exposure, white balance,
-    and focus are fixed in software (focus is set for a card about 8 cm away), so every photo looks the same
-    and the recognition can rely on that. The RYLR998 LoRa radio is on the Pi's UART (GPIO 14 and 15,
+    Camera Module 3 is on the Pi's CSI port. It is mounted under lift 1, pointed at the top corner of the
+    card, and three LEDs light the card. Its exposure, white balance, and focus are fixed in software (focus
+    is set for a card about 8 cm away), so every photo looks the same and the recognition can rely on that. The RYLR998 LoRa radio is on the Pi's UART (GPIO 14 and 15,
     115200 baud), powered from the Pi's 3.3 V pin, and receives the button presses from every puck.
   </p>
 </section>
@@ -104,7 +104,7 @@
     which protects against batteries put in backwards, and a slider switch. The 3 V rail runs straight off
     the batteries with no regulator, and a green LED shows the board is on. The microcontroller is an
     STM32G441KB with decoupling capacitors on each supply pin, a 16 MHz crystal, and a 10 k&Omega; pull-down
-    on BOOT0 so it always boots from flash. It is programmed through a 5-pin SWD header.
+    on BOOT0 so it always boots from flash. It is programmed with an ST-Link V2 through a 5-pin SWD header.
   </p>
   <p>
     The four buttons are Omron B3F tactile switches on PA1 to PA4. A press shorts the pin to ground, and
@@ -127,6 +127,10 @@
       <figcaption>Puck PCB layout: one button in each corner, with the battery holder in the middle.</figcaption>
     </figure>
   </div>
+  <figure class="narrow">
+    <img src="media/puck_pcb.jpg" alt="An assembled green puck PCB with four orange buttons, the microcontroller, the slider switch, and jumper wires running off a header at the top">
+    <figcaption>An assembled puck board. The jumper wires at the top are the ones the case's raised cover protects (see the <a href="mechanical.html#puck">puck enclosure</a>).</figcaption>
+  </figure>
   <p>
     Design files: <a href="https://github.com/yyongg/Automatic-Dealer/tree/main/pcb_files/puck">KiCad project, Gerbers, and interactive BOM</a>.
   </p>
