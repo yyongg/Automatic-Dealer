@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The House: Bill of Materials</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+  <h1>Bill of materials</h1>
+  <p>The House: an automatic card shuffler and dealer.</p>
+  <nav>
+    <a href="index.html">Overview</a>
+    <a href="mechanical.html">Mechanical</a>
+    <a href="electrical.html">Electrical</a>
+    <a href="software.html">Software</a>
+    <a href="bom.html" aria-current="page">Budget</a>
+  </nav>
+</header>
+
+<main>
+
+<section id="bom">
+  <p>
+    This table lists every purchase made with our project budget, plus every part we owned before the
+    project that went into the final machine. Together they give the cost for another team to rebuild the
+    machine from scratch.
+  </p>
+  <ul>
+    <li><b>Bought:</b> unit costs are listing prices. Tax and shipping are only in the "actually paid" total. The full purchase log, with dates and order totals, is in <a href="https://github.com/yyongg/Automatic-Dealer/blob/main/BOM.md">BOM.md</a>.</li>
+    <li><b>Owned before:</b> we did not pay for these during the project, so their costs are estimates. Where we found a listing for the same or a similar part, the source links to it.</li>
+  </ul>
+
+  <table>
+    <thead>
+      <tr><th>Item</th><th class="num">Qty</th><th class="num">Unit</th><th class="num">Total</th><th>Used for</th><th>Source</th></tr>
+    </thead>
+    <tbody>
+      <tr><th colspan="6">Bought: motors and motor control</th></tr>
+      <tr><td>NEMA 17 stepper motor, 17HE19-2004S (3-pack)</td><td class="num">1</td><td class="num">$32.97</td><td class="num">$32.97</td><td>Lifts and rotating base</td><td><a href="https://www.amazon.com/dp/B0B93J9QZY">Amazon</a></td></tr>
+      <tr><td>Stepper motor drivers (HiLetgo StepStick)</td><td class="num">1</td><td class="num">$10.83</td><td class="num">$10.83</td><td>Driving the steppers</td><td><a href="https://www.amazon.com/dp/B07BND65C8">Amazon</a></td></tr>
+      <tr><td>12 V DC motors (2-pack)</td><td class="num">1</td><td class="num">$13.78</td><td class="num">$13.78</td><td>Dealer rollers</td><td><a href="https://www.amazon.com/dp/B01M58POHF">Amazon</a></td></tr>
+      <tr><td>H-bridge motor driver</td><td class="num">1</td><td class="num">$11.49</td><td class="num">$11.49</td><td>DC motor power and direction</td><td><a href="https://www.amazon.com/dp/B07BK1QL5T">Amazon</a></td></tr>
+      <tr><td>Continuous servos</td><td class="num">1</td><td class="num">$16.98</td><td class="num">$16.98</td><td>Slot roller and card pushers</td><td><a href="https://www.amazon.com/dp/B0DFMHLNYN">Amazon</a></td></tr>
+      <tr><td>Limit switches, KW12-3 roller</td><td class="num">1</td><td class="num">$5.99</td><td class="num">$5.99</td><td>Home positions for lifts and pushers</td><td><a href="https://www.amazon.com/dp/B07X142VGC">Amazon</a></td></tr>
+
+      <tr><th colspan="6">Bought: mechanical hardware</th></tr>
+      <tr><td>M6 threaded rod</td><td class="num">1</td><td class="num">$5.69</td><td class="num">$5.69</td><td>Lead screws for the scissor lifts</td><td><a href="https://www.amazon.com/dp/B08FQR9CJW">Amazon</a></td></tr>
+      <tr><td>5 mm to 6 mm shaft couplers</td><td class="num">1</td><td class="num">$9.99</td><td class="num">$9.99</td><td>Stepper shaft to threaded rod</td><td><a href="https://www.amazon.com/dp/B07MK8K4F8">Amazon</a></td></tr>
+      <tr><td>M3 &times; 70 mm screws</td><td class="num">1</td><td class="num">$9.86</td><td class="num">$9.86</td><td>Scissor lift pivots</td><td><a href="https://www.amazon.com/dp/B0D5LVBJLF">Amazon</a></td></tr>
+      <tr><td>Heat-set inserts</td><td class="num">1</td><td class="num">$8.98</td><td class="num">$8.98</td><td>Fastening parts to the frame</td><td><a href="https://www.amazon.com/dp/B0CLKCQ2SH">Amazon</a></td></tr>
+      <tr><td>Bearings</td><td class="num">1</td><td class="num">$9.49</td><td class="num">$9.49</td><td>Spinning parts, mainly the dealer</td><td><a href="https://www.amazon.com/dp/B0F4XS52R6">Amazon</a></td></tr>
+      <tr><td>Lazy susan bearing</td><td class="num">1</td><td class="num">$13.99</td><td class="num">$13.99</td><td>Rotating base</td><td><a href="https://www.amazon.com/dp/B08CSMYXFV">Amazon</a></td></tr>
+      <tr><td>Rubber sheet</td><td class="num">1</td><td class="num">$6.89</td><td class="num">$6.89</td><td>Grip for moving cards</td><td><a href="https://www.amazon.com/dp/B0BKQRN7S6">Amazon</a></td></tr>
+      <tr><td>O-ring assortment</td><td class="num">1</td><td class="num">$5.30</td><td class="num">$5.30</td><td>Grip on the dealer roller</td><td><a href="https://www.amazon.com/dp/B0DLL25SJ9">Amazon</a></td></tr>
+
+      <tr><th colspan="6">Bought: power</th></tr>
+      <tr><td>Adjustable buck converter with current display</td><td class="num">1</td><td class="num">$13.99</td><td class="num">$13.99</td><td>12 V rail for the motors</td><td><a href="https://www.amazon.com/dp/B0GLM6JQ3X">Amazon</a></td></tr>
+      <tr><td>18650 battery holder</td><td class="num">1</td><td class="num">$9.95</td><td class="num">$9.95</td><td>Pi battery pack</td><td><a href="https://www.amazon.com/dp/B0DLGNJYCF">Amazon</a></td></tr>
+
+      <tr><th colspan="6">Bought: player pucks</th></tr>
+      <tr><td>Puck PCBs (fabrication)</td><td class="num">1 order</td><td class="num">$77.59</td><td class="num">$77.59</td><td>Puck circuit board</td><td><a href="https://github.com/yyongg/Automatic-Dealer/tree/main/pcb_files/puck">Design files</a></td></tr>
+      <tr><td>Microcontroller, STM32G441KBT6</td><td class="num">5</td><td class="num">$7.18</td><td class="num">$35.90</td><td>Puck MCU</td><td><a href="https://www.digikey.com/en/products/detail/stmicroelectronics/STM32G441KBT6/10326712">DigiKey</a></td></tr>
+      <tr><td>Tactile switch, Omron B3F-1075</td><td class="num">10</td><td class="num">$0.44</td><td class="num">$4.40</td><td>Puck buttons</td><td><a href="https://www.digikey.com/en/products/detail/aratas-formerly-omron-components/B3F-1075/1811730">DigiKey</a></td></tr>
+      <tr><td>Slider switch, CL-SB-12B-01T</td><td class="num">10</td><td class="num">$1.17</td><td class="num">$11.70</td><td>Puck power switch</td><td><a href="https://www.digikey.com/en/products/detail/nidec-components/CL-SB-12B-01T/3507823">DigiKey</a></td></tr>
+      <tr><td>Battery holder, Keystone 2468 (2 &times; AAA)</td><td class="num">10</td><td class="num">$1.34</td><td class="num">$13.40</td><td>Puck battery</td><td><a href="https://www.digikey.com/en/products/detail/keystone-electronics/2468/303817">DigiKey</a></td></tr>
+
+      <tr><th colspan="6">Bought: camera and testing</th></tr>
+      <tr><td>Camera ribbon cable</td><td class="num">1</td><td class="num">$7.29</td><td class="num">$7.29</td><td>Raspberry Pi to camera module</td><td><a href="https://www.amazon.com/dp/B0GVP9855J">Amazon</a></td></tr>
+      <tr><td>Playing cards</td><td class="num">1</td><td class="num">$5.34</td><td class="num">$5.34</td><td>Test deck</td><td><a href="https://www.amazon.com/dp/B00E4AMFKK">Amazon</a></td></tr>
+
+      <tr><th colspan="6">Owned before: controller, screen, and camera</th></tr>
+      <tr><td>Raspberry Pi 5 (priced as the 4 GB model)</td><td class="num">1</td><td class="num">$85.00</td><td class="num">$85.00</td><td>Main controller</td><td>Owned before; <a href="https://www.raspberrypi.com/news/more-memory-driven-price-rises/">Raspberry Pi price</a></td></tr>
+      <tr><td>Raspberry Pi Camera Module 3</td><td class="num">1</td><td class="num">$25.00</td><td class="num">$25.00</td><td>Card recognition</td><td>Owned before; <a href="https://www.raspberrypi.com/products/camera-module-3/">Raspberry Pi price</a></td></tr>
+      <tr><td>Camera cable</td><td class="num">1</td><td class="num">$5.25</td><td class="num">$5.25</td><td>Camera to Pi</td><td>Owned before; <a href="https://www.sparkfun.com/raspberry-pi-5-camera-cable-500mm.html">SparkFun price</a></td></tr>
+      <tr><td>5-inch DSI touchscreen</td><td class="num">1</td><td class="num">$40.00</td><td class="num">$40.00</td><td>Game display and touch input</td><td>Owned before; <a href="https://www.raspberrypi.com/products/touch-display-2/">similar part</a></td></tr>
+      <tr><td>Display cable, 500 mm</td><td class="num">1</td><td class="num">$2.50</td><td class="num">$2.50</td><td>Touchscreen to Pi</td><td>Owned before; <a href="https://www.adafruit.com/product/5823">Adafruit price</a></td></tr>
+
+      <tr><th colspan="6">Owned before: motors and servos</th></tr>
+      <tr><td>Stepper motor, TS3617N257</td><td class="num">2</td><td class="num">$10.99</td><td class="num">$21.98</td><td>Lifts and rotating base, with the NEMA 17s</td><td>Owned before; estimate, priced like our NEMA 17s</td></tr>
+      <tr><td>Stepper motor, UGBTEH-5</td><td class="num">1</td><td class="num">$10.99</td><td class="num">$10.99</td><td>Lifts and rotating base, with the NEMA 17s</td><td>Owned before; estimate, priced like our NEMA 17s</td></tr>
+      <tr><td>Stepper motor, TS3653N372</td><td class="num">1</td><td class="num">$25.00</td><td class="num">$25.00</td><td>Lifts and rotating base, with the NEMA 17s</td><td>Owned before; estimate for a NEMA 23 size stepper</td></tr>
+      <tr><td>HobbyPark servo</td><td class="num">1</td><td class="num">$27.97</td><td class="num">$27.97</td><td>Positional servo</td><td>Owned before; estimate from a HobbyPark 35 kg servo listing</td></tr>
+      <tr><td>MG90 micro servo</td><td class="num">2</td><td class="num">$2.59</td><td class="num">$5.18</td><td>Positional servos</td><td>Owned before; <a href="https://www.waveshare.com/mg90s-servo.htm">Waveshare price</a></td></tr>
+
+      <tr><th colspan="6">Owned before: power</th></tr>
+      <tr><td>6S LiPo battery, 22.2 V, 6000 mAh</td><td class="num">1</td><td class="num">$124.00</td><td class="num">$124.00</td><td>Motor battery</td><td>Owned before; <a href="https://www.motionrc.com/products/admiral-pro-6000mah-6s-22-2v-50c-lipo-battery-with-ec5-connector-epr60006e">similar part</a></td></tr>
+      <tr><td>Smart battery charger (6S LiPo)</td><td class="num">1</td><td class="num">$59.99</td><td class="num">$59.99</td><td>Charging the LiPo</td><td>Owned before; <a href="https://www.motionrc.com/products/skyrc-b6ac-v2-50w-6-cell-6s-ac-dc-lipo-battery-charger-sk-100008-01">similar part</a></td></tr>
+      <tr><td>18650 lithium-ion cells</td><td class="num">4</td><td class="num">$5.00</td><td class="num">$20.00</td><td>Pi battery pack</td><td>Owned before; estimate</td></tr>
+      <tr><td>UBEC, 5 V, 8 A</td><td class="num">1</td><td class="num">$12.00</td><td class="num">$12.00</td><td>5 V for the Pi and servos</td><td>Owned before; estimate</td></tr>
+      <tr><td>Boost converter, 24 V</td><td class="num">1</td><td class="num">$8.00</td><td class="num">$8.00</td><td>24 V for the largest stepper</td><td>Owned before; estimate</td></tr>
+
+      <tr><th colspan="6">Owned before: radios, puck parts, materials, and wiring</th></tr>
+      <tr><td>LoRa module, REYAX RYLR998</td><td class="num">5</td><td class="num">$11.80</td><td class="num">$59.00</td><td>One per puck, one on the Pi (4 pucks)</td><td>Owned before; <a href="https://www.digikey.com/en/products/detail/reyax/RYLR998/22078252">DigiKey price</a></td></tr>
+      <tr><td>Puck passives: 8 capacitors, 4 resistors, 3 LEDs, 16 MHz crystal, Schottky diode, headers</td><td class="num">4 sets</td><td class="num">$3.00</td><td class="num">$12.00</td><td>Puck PCBs</td><td>Owned before; estimate (parts list in the <a href="https://github.com/yyongg/Automatic-Dealer/tree/main/pcb_files/puck/bom">interactive BOM</a>)</td></tr>
+      <tr><td>AAA batteries</td><td class="num">8</td><td class="num">$0.50</td><td class="num">$4.00</td><td>Puck power, 2 per puck</td><td>Owned before; estimate</td></tr>
+      <tr><td>PLA filament, about 1 kg</td><td class="num">1</td><td class="num">$20.00</td><td class="num">$20.00</td><td>3D-printed parts</td><td>Owned before; estimate</td></tr>
+      <tr><td>MDF sheet</td><td class="num">1</td><td class="num">$10.00</td><td class="num">$10.00</td><td>Laser-cut base</td><td>Owned before; estimate</td></tr>
+      <tr><td>Perf board, headers, wire, connectors</td><td class="num">1</td><td class="num">$15.00</td><td class="num">$15.00</td><td>Wiring</td><td>Owned before; estimate</td></tr>
+
+      <tr><th colspan="6">Not in the final machine (prototypes)</th></tr>
+      <tr><td>Ultrasonic transmitters and receivers, TCT40-16 (40 pcs)</td><td class="num">1</td><td class="num">$15.99</td><td class="num">$15.99</td><td>First puck-locating design</td><td>Bought; <a href="https://www.amazon.com/dp/B0FND34DNY">Amazon</a></td></tr>
+      <tr><td>Quad op-amp, LM324N</td><td class="num">1</td><td class="num">$5.99</td><td class="num">$5.99</td><td>Ultrasonic receiver circuit</td><td>Bought; <a href="https://www.amazon.com/dp/B0FMJWJBJT">Amazon</a></td></tr>
+      <tr><td>Dual comparator, LM393</td><td class="num">1</td><td class="num">$5.99</td><td class="num">$5.99</td><td>Ultrasonic receiver circuit</td><td>Bought; <a href="https://www.amazon.com/dp/B0BGKMJ61S">Amazon</a></td></tr>
+      <tr><td>Diodes, 1N4148 (through-hole)</td><td class="num">1</td><td class="num">$3.97</td><td class="num">$3.97</td><td>Ultrasonic receiver circuit</td><td>Bought; <a href="https://www.amazon.com/dp/B0DS1JLQ1X">Amazon</a></td></tr>
+      <tr><td>Small drone motors</td><td class="num">1 set</td><td class="num">$10.00</td><td class="num">$10.00</td><td>Prototype testing</td><td>Owned before; estimate</td></tr>
+    </tbody>
+    <tfoot>
+      <tr><td colspan="3"><b>Bought, all purchases at listing prices</b></td><td class="num"><b>$373.73</b></td><td colspan="2"></td></tr>
+      <tr><td colspan="3"><b>Bought, actually paid (with tax and shipping)</b></td><td class="num"><b>$400.12</b></td><td colspan="2"></td></tr>
+      <tr><td colspan="3">Bought parts in the final machine</td><td class="num">$341.79</td><td colspan="2"></td></tr>
+      <tr><td colspan="3">Owned-before parts in the final machine (estimated)</td><td class="num">$592.86</td><td colspan="2"></td></tr>
+      <tr><td colspan="3"><b>Total cost to rebuild the final machine</b></td><td class="num"><b>$934.65</b></td><td colspan="2"></td></tr>
+    </tfoot>
+  </table>
+</section>
+
+</main>
+
+<footer>
+  <p>Olin College, Principles of Integrated Engineering, Fall 2026. Source code: <a href="https://github.com/yyongg/Automatic-Dealer">github.com/yyongg/Automatic-Dealer</a></p>
+</footer>
+
+</body>
+</html>

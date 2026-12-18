@@ -33,3 +33,49 @@ shipping; it is listed on the last item of each order (blank where it wasn't rec
 |       | Playing cards                | 11/29 | 5.34     | 1   | 5.34        | 5.67           | Testing | [Amazon](https://www.amazon.com/dp/B00E4AMFKK) |
 |       | Camera ribbon cable          | 12/2  | 7.29     | 1   | 7.29        | 7.75           | Raspberry Pi to camera module, for reading cards | [Amazon](https://www.amazon.com/dp/B0GVP9855J) |
 |       | **Total**                    |       |          |     | **373.73**  | **400.12**     | | |
+
+## Owned before the project
+
+We already had these, so they were not bought with the budget. Prices are estimates of what another
+team would pay; the source column links a listing for the same or a similar part where we found one.
+
+| Item                              | Qty | Est. unit ($) | Est. total ($) | Use | Price source |
+|-----------------------------------|----:|--------------:|---------------:|-----|--------------|
+| Raspberry Pi 5 (priced as 4 GB)   | 1   | 85.00  | 85.00  | Main controller | [Raspberry Pi](https://www.raspberrypi.com/news/more-memory-driven-price-rises/) |
+| Raspberry Pi Camera Module 3      | 1   | 25.00  | 25.00  | Card recognition | [Raspberry Pi](https://www.raspberrypi.com/products/camera-module-3/) |
+| Camera cable                      | 1   | 5.25   | 5.25   | Camera to Pi | [SparkFun](https://www.sparkfun.com/raspberry-pi-5-camera-cable-500mm.html) |
+| 5-inch DSI touchscreen            | 1   | 40.00  | 40.00  | Game display and touch input | [Raspberry Pi Touch Display 2, 5"](https://www.raspberrypi.com/products/touch-display-2/) |
+| Display cable, 500 mm             | 1   | 2.50   | 2.50   | Touchscreen to Pi | [Adafruit](https://www.adafruit.com/product/5823) |
+| Stepper motor, TS3617N257         | 2   | 10.99  | 21.98  | Lifts and rotating base, with the NEMA 17s | Estimate: priced like our NEMA 17s |
+| Stepper motor, UGBTEH-5           | 1   | 10.99  | 10.99  | Lifts and rotating base, with the NEMA 17s | Estimate: priced like our NEMA 17s |
+| Stepper motor, TS3653N372         | 1   | 25.00  | 25.00  | Lifts and rotating base, with the NEMA 17s | Estimate for a NEMA 23 size stepper |
+| HobbyPark servo                   | 1   | 27.97  | 27.97  | Positional servo | Estimate from a HobbyPark 35 kg servo listing |
+| MG90 micro servo                  | 2   | 2.59   | 5.18   | Positional servos | [Waveshare](https://www.waveshare.com/mg90s-servo.htm) |
+| 6S LiPo, 22.2 V, 6000 mAh         | 1   | 124.00 | 124.00 | Motor battery | [Motion RC](https://www.motionrc.com/products/admiral-pro-6000mah-6s-22-2v-50c-lipo-battery-with-ec5-connector-epr60006e) |
+| Smart battery charger (6S LiPo)   | 1   | 59.99  | 59.99  | Charging the LiPo | [Motion RC](https://www.motionrc.com/products/skyrc-b6ac-v2-50w-6-cell-6s-ac-dc-lipo-battery-charger-sk-100008-01) |
+| Small drone motors                | 1 set | 10.00 | 10.00 | Prototype testing only (not in the final machine) | Estimate |
+| **Total**                         |     |        | **442.86** | | |
+
+### Other parts in the final machine (estimated)
+
+| Item                                   | Qty | Est. unit ($) | Est. total ($) | Use | Price source |
+|----------------------------------------|----:|--------------:|---------------:|-----|--------------|
+| 18650 lithium-ion cells                | 4   | 5.00  | 20.00 | Pi battery pack | Estimate |
+| UBEC, 5 V, 8 A                         | 1   | 12.00 | 12.00 | 5 V for the Pi and servos | Estimate |
+| Boost converter, 24 V                  | 1   | 8.00  | 8.00  | 24 V for the largest stepper | Estimate |
+| LoRa module, REYAX RYLR998             | 5   | 11.80 | 59.00 | One per puck, one on the Pi (4 pucks) | [DigiKey](https://www.digikey.com/en/products/detail/reyax/RYLR998/22078252) |
+| Puck passives (per puck)               | 4   | 3.00  | 12.00 | Puck PCBs | Estimate |
+| AAA batteries                          | 8   | 0.50  | 4.00  | Puck power, 2 per puck | Estimate |
+| PLA filament, about 1 kg               | 1   | 20.00 | 20.00 | 3D-printed parts | Estimate |
+| MDF sheet                              | 1   | 10.00 | 10.00 | Laser-cut base | Estimate |
+| Perf board, headers, wire, connectors  | 1   | 15.00 | 15.00 | Wiring | Estimate |
+| **Total**                              |     |       | **160.00** | | |
+
+## Cost to rebuild the final machine
+
+| | ($) |
+|---|---:|
+| Bought parts in the final machine (everything above except the ultrasonic transducers, LM324, LM393 and 1N4148) | 341.79 |
+| Owned-before parts in the final machine (not counting the drone motors) | 432.86 |
+| Other estimated parts | 160.00 |
+| **Total** | **934.65** |

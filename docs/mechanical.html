@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The House: Mechanical Design</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+  <h1>Mechanical design</h1>
+  <p>The House: an automatic card shuffler and dealer.</p>
+  <nav>
+    <a href="index.html">Overview</a>
+    <a href="mechanical.html" aria-current="page">Mechanical</a>
+    <a href="electrical.html">Electrical</a>
+    <a href="software.html">Software</a>
+    <a href="bom.html">Budget</a>
+  </nav>
+</header>
+
+<main>
+
+<section id="overview">
+  <h2>Overview</h2>
+  <p>
+    The mechanical design has four main parts: the dealer, the shuffler, the scissor lifts, and the
+    rotating base. The base is laser-cut MDF. Almost every mechanism is 3D-printed in PLA and fastened with
+    M3 screws into heat-set inserts, so we could remove and reprint a part without damaging the frame.
+    Spinning parts run on bearings. We modelled everything in Onshape.
+  </p>
+  <p>
+    Our main requirements were that the machine handles a full 52-card deck (a little more than half an
+    inch thick), deals exactly one card at a time, and can turn to face any seat at the table.
+  </p>
+  <figure>
+    <img src="media/sprint%203/IMG_7670.jpg" alt="Front view of the assembled machine on its MDF base">
+    <figcaption>The full assembly. Left: lift tower with lift 1. Middle: shuffler roller and card slots. Right: dealer.</figcaption>
+  </figure>
+</section>
+
+<section id="dealer">
+  <h2>Dealer</h2>
+  <figure>
+    <img src="media/cad/dealer_photo.jpg" alt="The dealer: a black printed frame with two rollers and a silver DC motor at the bottom, a white weight plate holding washers in two white cups, and a grey spool turned by a blue servo at the top">
+    <figcaption>The dealer. The DC motor (right) drives the rollers at the bottom. The weight plate with washers sits on the deck, and the servo at the top winds the wire that lifts it.</figcaption>
+  </figure>
+  <p>
+    The dealer shoots cards out of the machine to the players. It has three parts: rollers that eject
+    the card, a feeder that pushes one card into them, and a weight that keeps pressure on the deck.
+    Ejecting a card is easy. The hard part is making sure exactly one card comes out, exactly when we
+    want it.
+  </p>
+  <p>
+    <b>Top or bottom.</b> Automatic dealers usually either push the top card off the deck or pull the
+    bottom card out from underneath. Feeding from the top needs springs that press the deck and the roller
+    together. As the deck shrinks (a full deck is a little over half an inch thick), the springs stretch
+    and the pressure changes. Too little pressure and the roller slips; too much and friction drags the
+    second card out with the first. Feeding from the bottom lets gravity supply that pressure instead.
+    The bottom card still rubs against the card above it, but the force stays steady, so we chose the
+    bottom.
+  </p>
+  <p>
+    <b>Rollers.</b> A DC motor spins the bottom roller, which barely touches the top roller. When a card
+    enters the gap, the top roller presses just hard enough for the bottom roller to grip it and shoot it
+    toward the player. Rubber O-rings on the bottom roller and electrical tape on the top roller give grip.
+  </p>
+  <p>
+    <b>Feeder.</b> A servo drives a rack and pinion. A rubber pad on top of the rack grips the bottom card
+    and pushes it forward into the rollers. We tuned the height of the exit gap so one card passes easily
+    and the second card is blocked.
+  </p>
+  <p>
+    <b>Weight.</b> A plate rests on top of the deck so even the last few cards feed properly. A servo winds
+    a wire to raise and lower the plate along guide rails. The weight is a stack of washers, so we can adjust
+    it by adding or removing one. Videos of the dealer and the weight are on the
+    <a href="index.html#media">overview page</a>.
+  </p>
+</section>
+
+<section id="shuffler">
+  <h2>Shuffler</h2>
+  <p>
+    The shuffler has two parts: a feed side that takes cards off lift 1, and a tower of four slots that
+    the cards are thrown into.
+  </p>
+  <figure>
+    <img src="media/cad/shuffler_feed.png" alt="CAD of the shuffler feed side, labelled: lift guide, card pusher guide, rollers, continuous servo mount, guide for main scissor lift, guide for card pusher, guide for card roller">
+    <figcaption>Feed side. Lift 1 rides in the lift guides. A card pusher slides along its guide to push one card into the rollers, which are turned by a continuous servo.</figcaption>
+  </figure>
+  <p>
+    The slot tower holds the cards during a shuffle. It has four slots, each 10 mm tall with 3 mm walls
+    between them, and it rides on its own scissor lift. For each card, the software picks a random slot,
+    the slot lift moves that slot level with the roller, and the roller throws the card in. A card is about
+    0.3 mm thick, so a slot holds about 30 cards, and the software never sends more than that to one slot.
+  </p>
+  <div class="gallery two">
+    <figure>
+      <img src="media/cad/slots_iso.png" alt="CAD of the slot tower, four horizontal shelves in a printed frame">
+      <figcaption>The slot tower.</figcaption>
+    </figure>
+    <figure>
+      <img src="media/cad/slots_section.png" alt="Section view of the slot tower showing four slots, 10 mm tall with 3 mm walls">
+      <figcaption>Section view: four slots, 10 mm tall, with 3 mm walls.</figcaption>
+    </figure>
+  </div>
+  <figure class="narrow">
+    <img src="media/cad/slots_top.png" alt="Top view of the slot tower, labelled: indentations for limit switches, slots for card pusher">
+    <figcaption>Top view: indentations for the limit switches that locate the slot lift, and the slots the card pusher's arms move through.</figcaption>
+  </figure>
+</section>
+
+<section id="pushers">
+  <h2>Card pushers and gate</h2>
+  <p>
+    After each shuffle pass, the slot pusher moves all four stacks back onto lift 1 at once. It is a printed
+    frame with two arms that reach down through the slots in the slot tower. A continuous servo drives it
+    through a rack and pinion along two linear guides. Bumps on the frame press limit switches, so the
+    software knows when the pusher is fully back and it is safe to move the lifts.
+  </p>
+  <p>
+    A second rack-and-pinion pusher, also on a continuous servo with a home limit switch, moves the shuffled
+    deck off lift 1 into the dealer. A gate between them, opened and closed by a positional servo, keeps the
+    deck in place until the transfer.
+  </p>
+  <figure class="narrow">
+    <img src="media/cad/pusher_iso.png" alt="CAD of the slot tower inside its orange frame, with the rack-and-pinion pusher on top">
+    <figcaption>Slot tower in its frame, with the pusher on top.</figcaption>
+  </figure>
+  <figure class="narrow">
+    <img src="media/cad/pusher_rack.png" alt="CAD of the pusher frame, labelled: rack, bumps for limit switches, linear guides, card pusher arms">
+    <figcaption>The pusher: rack, linear guides, arms, and bumps for the limit switches.</figcaption>
+  </figure>
+  <figure>
+    <img src="media/cad/pusher_front.png" alt="Front view of the pusher in its frame, labelled: rack and pinion, continuous servo mount, slot for limit switch bumps, limit switch mounts, card pusher arms">
+    <figcaption>Front view: the arms sit in the slot tower, and the rack and pinion is driven from the continuous servo mount at the top.</figcaption>
+  </figure>
+</section>
+
+<section id="lifts">
+  <h2>Scissor lifts</h2>
+  <p>
+    Two scissor lifts move the cards up and down: lift 1 carries the deck between the top (loading), the
+    slots, and the bottom (dealer level), and the slot lift lines up each slot with the roller. Each lift
+    is driven by a stepper motor turning an M6 threaded rod through a 5 mm to 6 mm shaft coupler. The rod
+    moves the bottom pivot 1 mm per turn. The members are 80 mm long and pinned with M3 &times; 70 mm screws,
+    and the lowest angle is 7&deg;. Limit switches give each lift a known position.
+  </p>
+  <p>
+    With member length <i>L</i> = 80 mm and angle <i>&theta;</i> from horizontal, each stage of the lift is
+    <i>L</i> sin <i>&theta;</i> tall, and the bottom pivots are <i>L</i> cos <i>&theta;</i> apart. Since the
+    rod changes that spread by 1 mm per turn, each turn raises every stage by about cot <i>&theta;</i> mm,
+    and, ignoring friction, the rod has to push with about cot <i>&theta;</i> times the load on each stage.
+  </p>
+  <table>
+    <thead>
+      <tr><th>Angle</th><th class="num">Height per stage</th><th class="num">Rod turns from 7&deg;</th><th class="num">cot &theta; (rise per turn, and force multiplier)</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>7&deg; (lowest)</td><td class="num">9.7 mm</td><td class="num">0</td><td class="num">8.1</td></tr>
+      <tr><td>15&deg;</td><td class="num">20.7 mm</td><td class="num">2.1</td><td class="num">3.7</td></tr>
+      <tr><td>30&deg;</td><td class="num">40.0 mm</td><td class="num">10.1</td><td class="num">1.7</td></tr>
+      <tr><td>45&deg;</td><td class="num">56.6 mm</td><td class="num">22.8</td><td class="num">1.0</td></tr>
+      <tr><td>60&deg;</td><td class="num">69.3 mm</td><td class="num">39.4</td><td class="num">0.6</td></tr>
+    </tbody>
+  </table>
+  <p>
+    Two things follow. First, the lift moves fastest and needs the most force near the bottom. A deck weighs
+    about 94 g (0.9 N), so even at 7&deg; the rod only needs a few newtons per stage, far less than a stepper
+    on a 1 mm lead screw can push. The motor is not the limit; friction in the printed joints is. Second,
+    the height changes unevenly with each turn, so the software stores a measured step count for each
+    position instead of converting from millimetres. The stepper takes 200 full steps per turn, which is
+    200 steps per millimetre of rod travel.
+  </p>
+  <figure>
+    <img src="media/sprint%202/scissor%20lift%20and%20card%20buckets.jpeg" alt="Scissor lift mounted on the MDF base next to the white tower of card slots and a NEMA 17 stepper">
+    <figcaption>A scissor lift on the base with its stepper motor and threaded rod.</figcaption>
+  </figure>
+</section>
+
+<section id="base">
+  <h2>Rotating base</h2>
+  <p>
+    The whole chassis sits on a lazy susan bearing, so it can pivot around a fixed point. A stepper motor
+    turns it by driving a wheel on the table, so the dealer can face any player (see the video on the
+    <a href="index.html#media">overview page</a>). The base has no home switch, so at the start of a game
+    the machine turns slowly and each player presses a button on their puck when the dealer faces them.
+  </p>
+</section>
+
+<section id="puck">
+  <h2>Puck enclosure</h2>
+  <figure class="narrow">
+    <img src="media/cad/puck_enclosure.png" alt="CAD of the puck case, labelled: circuit cover, RF transmitter section, on/off switch, top mounting holes, button holes">
+    <figcaption>The puck case.</figcaption>
+  </figure>
+  <p>
+    The puck's circuit board sits in a 3D-printed case. The lid has holes for the four buttons and the
+    on/off switch, a raised cover over the circuit, and a side section for the radio module. Screws through
+    the mounting holes hold the lid on.
+  </p>
+</section>
+
+</main>
+
+<footer>
+  <p>Olin College, Principles of Integrated Engineering, Fall 2026. Source code: <a href="https://github.com/yyongg/Automatic-Dealer">github.com/yyongg/Automatic-Dealer</a></p>
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,241 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 862" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">
+  <title>The House: system diagram</title>
+  <defs>
+    <marker id="a-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8d6e63"/></marker>
+    <marker id="a-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#d32f2f"/></marker>
+    <marker id="a-orange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ef8a00"/></marker>
+    <marker id="a-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1f6fb5"/></marker>
+    <marker id="a-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#222"/></marker>
+  </defs>
+  <style>
+    rect { stroke: #444; stroke-width: 1.2; }
+    .pow { fill: #fff3e0; }
+    .pi { fill: #e8f1fb; }
+    .sw { fill: #fff; }
+    .per { fill: #f2f2f2; }
+    .act { fill: #eaf5e6; }
+    .puck { fill: #f3ecfa; }
+    .card { fill: #fafafa; }
+    .key { fill: #fff; stroke: #bbb; }
+    text { fill: #222; }
+    .t { font-size: 13px; font-weight: 600; fill: #111; }
+    .big { font-size: 16px; font-weight: 700; fill: #111; }
+    .m { font-size: 12px; font-weight: 600; fill: #111; }
+    .s { font-size: 11.5px; fill: #333; }
+    .l { font-size: 11px; fill: #222; }
+    .c { text-anchor: middle; }
+    .bat { stroke: #8d6e63; stroke-width: 2; fill: none; }
+    .v12 { stroke: #d32f2f; stroke-width: 2; fill: none; }
+    .v5 { stroke: #ef8a00; stroke-width: 2; fill: none; }
+    .data { stroke: #1f6fb5; stroke-width: 1.6; fill: none; }
+    .radio { stroke: #1f6fb5; stroke-width: 1.6; fill: none; stroke-dasharray: 6 4; }
+    .mech { stroke: #222; stroke-width: 1.6; fill: none; }
+  </style>
+
+  <!-- ===== Motor power routed along the top ===== -->
+  <polyline class="v12" points="200,176 226,176 226,18 952,18 952,189 942,189" marker-end="url(#a-red)"/>
+  <polyline class="v12" points="900,18 900,58" marker-end="url(#a-red)"/>
+  <polyline class="v12" points="200,266 236,266 236,40 780,40 780,58" marker-end="url(#a-red)"/>
+  <text class="l c" x="600" y="13">12 V</text>
+  <text class="l c" x="560" y="35">24 V, for the largest stepper</text>
+
+  <!-- ===== Power column ===== -->
+  <rect class="pow" x="20" y="60" width="180" height="52" rx="4"/>
+  <text class="t c" x="110" y="82">6S LiPo, 6000 mAh</text>
+  <text class="s c" x="110" y="100">motor battery</text>
+
+  <rect class="pow" x="20" y="150" width="180" height="52" rx="4"/>
+  <text class="t c" x="110" y="172">Buck converter</text>
+  <text class="s c" x="110" y="190">battery to 12 V</text>
+
+  <rect class="pow" x="20" y="240" width="180" height="52" rx="4"/>
+  <text class="t c" x="110" y="262">Boost converter</text>
+  <text class="s c" x="110" y="280">12 V to 24 V</text>
+
+  <rect class="pow" x="20" y="350" width="180" height="52" rx="4"/>
+  <text class="t c" x="110" y="372">18650 pack</text>
+  <text class="s c" x="110" y="390">4 cells, Pi battery</text>
+
+  <rect class="pow" x="20" y="440" width="180" height="52" rx="4"/>
+  <text class="t c" x="110" y="462">UBEC</text>
+  <text class="s c" x="110" y="480">5 V out, 8 A</text>
+
+  <line class="bat" x1="110" y1="112" x2="110" y2="148" marker-end="url(#a-gray)"/>
+  <text class="l" x="118" y="134">22.2 V</text>
+  <line class="v12" x1="110" y1="202" x2="110" y2="238" marker-end="url(#a-red)"/>
+  <text class="l" x="118" y="224">12 V</text>
+  <line class="bat" x1="110" y1="402" x2="110" y2="438" marker-end="url(#a-gray)"/>
+  <text class="l" x="118" y="424">14.8 V</text>
+
+  <!-- 5 V to the Pi, and the servo rail under the Pi -->
+  <line class="v5" x1="200" y1="466" x2="248" y2="466" marker-end="url(#a-orange)"/>
+  <text class="l c" x="224" y="460">5 V</text>
+  <polyline class="v5" points="110,492 110,500 952,500 952,284 942,284" marker-end="url(#a-orange)"/>
+  <polyline class="v5" points="952,368 942,368" marker-end="url(#a-orange)"/>
+  <text class="l c" x="790" y="494">5 V servo rail (on the perf board)</text>
+
+  <!-- ===== Raspberry Pi and its software ===== -->
+  <rect class="pi" x="250" y="60" width="340" height="420" rx="6"/>
+  <text class="big c" x="420" y="84">Raspberry Pi 5</text>
+  <text class="s c" x="420" y="102">one Python program, source in firmware/</text>
+
+  <rect class="sw" x="268" y="116" width="304" height="38" rx="3"/>
+  <text class="m c" x="420" y="131">Touchscreen UI and betting rules</text>
+  <text class="s c" x="420" y="147">lcd_screen/lcd.py, window.py</text>
+
+  <rect class="sw" x="268" y="168" width="304" height="38" rx="3"/>
+  <text class="m c" x="420" y="183">Game loop, checks every 20 ms</text>
+  <text class="s c" x="420" y="199">game/loop/</text>
+
+  <rect class="sw" x="268" y="220" width="304" height="38" rx="3"/>
+  <text class="m c" x="420" y="235">Machine thread, one command at a time</text>
+  <text class="s c" x="420" y="251">game/machine/, shuffle/, deal/</text>
+
+  <rect class="sw" x="268" y="272" width="304" height="38" rx="3"/>
+  <text class="m c" x="420" y="287">Safety checks, then one class per part</text>
+  <text class="s c" x="420" y="303">game/movements.py, game/parts/</text>
+
+  <rect class="sw" x="268" y="324" width="304" height="38" rx="3"/>
+  <text class="m c" x="420" y="339">Radio receiver thread</text>
+  <text class="s c" x="420" y="355">lcd_screen/rf_receiver.py</text>
+
+  <rect class="sw" x="268" y="376" width="304" height="38" rx="3"/>
+  <text class="m c" x="420" y="391">Card recognition (not in the game yet)</text>
+  <text class="s c" x="420" y="407">camera/</text>
+
+  <rect class="sw" x="268" y="428" width="304" height="38" rx="3"/>
+  <text class="m c" x="420" y="443">Calibration scripts</text>
+  <text class="s c" x="420" y="459">calibration/</text>
+
+  <!-- software links: commands down, replies up -->
+  <line class="data" x1="400" y1="155" x2="400" y2="166" marker-end="url(#a-blue)"/>
+  <line class="data" x1="440" y1="166" x2="440" y2="155" marker-end="url(#a-blue)"/>
+  <line class="data" x1="400" y1="207" x2="400" y2="218" marker-end="url(#a-blue)"/>
+  <line class="data" x1="440" y1="218" x2="440" y2="207" marker-end="url(#a-blue)"/>
+  <line class="data" x1="420" y1="259" x2="420" y2="270" marker-end="url(#a-blue)"/>
+  <polyline class="data" points="572,343 582,343 582,187 574,187" marker-end="url(#a-blue)"/>
+
+  <!-- ===== Peripherals under the Pi ===== -->
+  <rect class="per" x="250" y="520" width="105" height="48" rx="4"/>
+  <text class="t c" x="302.5" y="540">Touchscreen</text>
+  <text class="s c" x="302.5" y="557">5-inch, DSI</text>
+
+  <rect class="per" x="367" y="520" width="106" height="48" rx="4"/>
+  <text class="t c" x="420" y="540">RYLR998</text>
+  <text class="s c" x="420" y="557">UART, address 0</text>
+
+  <rect class="per" x="485" y="520" width="105" height="48" rx="4"/>
+  <text class="t c" x="537.5" y="540">Camera</text>
+  <text class="s c" x="537.5" y="557">Module 3, CSI</text>
+
+  <line class="data" x1="302" y1="482" x2="302" y2="518" marker-start="url(#a-blue)" marker-end="url(#a-blue)"/>
+  <line class="data" x1="420" y1="518" x2="420" y2="482" marker-end="url(#a-blue)"/>
+  <line class="data" x1="537" y1="518" x2="537" y2="482" marker-end="url(#a-blue)"/>
+
+  <!-- ===== Player puck and radio link ===== -->
+  <rect class="puck" x="20" y="600" width="200" height="124" rx="6"/>
+  <text class="t c" x="120" y="622">Player puck (one each)</text>
+  <text class="s c" x="120" y="642">4 buttons to STM32G441</text>
+  <text class="s c" x="120" y="660">to RYLR998, address N+1</text>
+  <text class="s c" x="120" y="678">2 AAA batteries, 3 V</text>
+  <text class="s c" x="120" y="696">custom 2-layer PCB</text>
+  <polyline class="radio" points="220,660 420,660 420,570" marker-end="url(#a-blue)"/>
+  <text class="l c" x="318" y="652">LoRa, e.g. "puck2:RAISE"</text>
+
+  <!-- ===== Data lines to actuators ===== -->
+  <line class="data" x1="592" y1="102" x2="658" y2="102" marker-end="url(#a-blue)"/>
+  <text class="l c" x="625" y="96">step, dir</text>
+  <line class="data" x1="592" y1="189" x2="658" y2="189" marker-end="url(#a-blue)"/>
+  <text class="l c" x="625" y="183">PWM, dir</text>
+  <line class="data" x1="592" y1="258" x2="658" y2="258" marker-end="url(#a-blue)"/>
+  <text class="l c" x="625" y="252">PWM</text>
+  <line class="data" x1="592" y1="344" x2="658" y2="344" marker-end="url(#a-blue)"/>
+  <text class="l c" x="625" y="338">PWM</text>
+  <line class="data" x1="658" y1="431" x2="592" y2="431" marker-end="url(#a-blue)"/>
+  <text class="l c" x="625" y="425">input</text>
+
+  <!-- ===== Actuators and the mechanisms they move ===== -->
+  <rect class="act" x="660" y="60" width="280" height="84" rx="4"/>
+  <text class="t c" x="800" y="80">3 stepper drivers + 3 steppers</text>
+  <text class="s c" x="800" y="97">lift 1 (main scissor lift, M6 lead screw)</text>
+  <text class="s c" x="800" y="113">slot lift (scissor lift 2)</text>
+  <text class="s c" x="800" y="129">rotating base (lazy susan)</text>
+
+  <rect class="act" x="660" y="164" width="280" height="50" rx="4"/>
+  <text class="t c" x="800" y="184">H-bridge + DC motor</text>
+  <text class="s c" x="800" y="201">dealer launch rollers</text>
+
+  <rect class="act" x="660" y="234" width="280" height="66" rx="4"/>
+  <text class="t c" x="800" y="254">3 continuous servos</text>
+  <text class="s c" x="800" y="271">slot roller, slot pusher,</text>
+  <text class="s c" x="800" y="287">lift pusher (rack and pinion)</text>
+
+  <rect class="act" x="660" y="320" width="280" height="66" rx="4"/>
+  <text class="t c" x="800" y="340">5 positional servos</text>
+  <text class="s c" x="800" y="357">gate, shuffler feeder,</text>
+  <text class="s c" x="800" y="373">dealer feeder, dealer weight</text>
+
+  <rect class="act" x="660" y="406" width="280" height="50" rx="4"/>
+  <text class="t c" x="800" y="426">6 limit switches</text>
+  <text class="s c" x="800" y="443">home positions, wired pin to GND</text>
+
+  <!-- ===== Key ===== -->
+  <rect class="key" x="660" y="530" width="280" height="166" rx="4"/>
+  <text class="t" x="676" y="550">Key</text>
+  <line class="bat" x1="676" y1="568" x2="716" y2="568"/><text class="s" x="726" y="572">battery output</text>
+  <line class="v12" x1="676" y1="588" x2="716" y2="588"/><text class="s" x="726" y="592">12 V and 24 V motor power</text>
+  <line class="v5" x1="676" y1="608" x2="716" y2="608"/><text class="s" x="726" y="612">5 V for the Pi and servos</text>
+  <line class="data" x1="676" y1="628" x2="716" y2="628"/><text class="s" x="726" y="632">data and signals</text>
+  <line class="radio" x1="676" y1="648" x2="716" y2="648"/><text class="s" x="726" y="652">radio</text>
+  <line class="mech" x1="676" y1="668" x2="716" y2="668"/><text class="s" x="726" y="672">card path</text>
+  <rect class="sw" x="686" y="679" width="20" height="12" rx="2"/><text class="s" x="726" y="689">software (inside the Pi)</text>
+
+  <!-- ===== Card path ===== -->
+  <text class="t" x="20" y="752">Card path through the machine</text>
+
+  <rect class="card" x="20" y="764" width="100" height="58" rx="4"/>
+  <text class="s c" x="70" y="789">Deck goes in</text>
+  <text class="s c" x="70" y="804">on lift 1</text>
+
+  <rect class="card" x="137" y="764" width="100" height="58" rx="4"/>
+  <text class="s c" x="187" y="782">Feeder and</text>
+  <text class="s c" x="187" y="797">roller throw</text>
+  <text class="s c" x="187" y="812">each card</text>
+
+  <rect class="card" x="254" y="764" width="100" height="58" rx="4"/>
+  <text class="s c" x="304" y="789">Card lands in</text>
+  <text class="s c" x="304" y="804">a random slot</text>
+
+  <rect class="card" x="371" y="764" width="100" height="58" rx="4"/>
+  <text class="s c" x="421" y="782">Slot pusher</text>
+  <text class="s c" x="421" y="797">restacks the</text>
+  <text class="s c" x="421" y="812">deck on lift 1</text>
+
+  <rect class="card" x="488" y="764" width="100" height="58" rx="4"/>
+  <text class="s c" x="538" y="782">Lift 1 lowers</text>
+  <text class="s c" x="538" y="797">and the gate</text>
+  <text class="s c" x="538" y="812">opens</text>
+
+  <rect class="card" x="605" y="764" width="100" height="58" rx="4"/>
+  <text class="s c" x="655" y="782">Lift pusher</text>
+  <text class="s c" x="655" y="797">moves the deck</text>
+  <text class="s c" x="655" y="812">into the dealer</text>
+
+  <rect class="card" x="722" y="764" width="100" height="58" rx="4"/>
+  <text class="s c" x="772" y="789">Base turns to</text>
+  <text class="s c" x="772" y="804">face a player</text>
+
+  <rect class="card" x="839" y="764" width="100" height="58" rx="4"/>
+  <text class="s c" x="889" y="789">Rollers launch</text>
+  <text class="s c" x="889" y="804">one card</text>
+
+  <line class="mech" x1="121" y1="793" x2="135" y2="793" marker-end="url(#a-black)"/>
+  <line class="mech" x1="238" y1="793" x2="252" y2="793" marker-end="url(#a-black)"/>
+  <line class="mech" x1="355" y1="793" x2="369" y2="793" marker-end="url(#a-black)"/>
+  <line class="mech" x1="472" y1="793" x2="486" y2="793" marker-end="url(#a-black)"/>
+  <line class="mech" x1="589" y1="793" x2="603" y2="793" marker-end="url(#a-black)"/>
+  <line class="mech" x1="706" y1="793" x2="720" y2="793" marker-end="url(#a-black)"/>
+  <line class="mech" x1="823" y1="793" x2="837" y2="793" marker-end="url(#a-black)"/>
+  <polyline class="mech" points="421,822 421,838 187,838 187,824" marker-end="url(#a-black)"/>
+  <text class="l c" x="304" y="854">repeat for each shuffle pass (3 by default)</text>
+</svg>

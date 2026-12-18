@@ -1,41 +1,45 @@
 body {
-  max-width: 760px;
+  max-width: 800px;
   margin: 0 auto;
   padding: 1rem;
   font-family: system-ui, sans-serif;
   line-height: 1.5;
   color: #222;
+  background: #fff;
 }
 
 h1 { margin-bottom: 0.2rem; }
 h2 { margin-top: 2.5rem; border-bottom: 1px solid #ccc; }
+h3 { margin-top: 1.8rem; }
 
-nav { margin: 1rem 0; }
+nav { margin: 1rem 0; padding: 0.5rem 0; border-top: 1px solid #ccc; border-bottom: 1px solid #ccc; }
+nav a { margin-right: 1rem; }
+nav a[aria-current="page"] { font-weight: bold; color: #222; text-decoration: none; }
 
-img { max-width: 100%; height: auto; }
+img, video { max-width: 100%; height: auto; }
+video { display: block; max-height: 520px; background: #000; }
 figure { margin: 1rem 0; }
 figcaption { font-size: 0.9rem; color: #555; }
-
-/* Stand-in box for photos, videos, and diagrams we don't have yet. Delete once replaced. */
-.placeholder {
-  border: 1px dashed #999;
-  padding: 2rem 1rem;
-  margin: 1rem 0;
-  text-align: center;
-  color: #777;
-}
-
-table { border-collapse: collapse; width: 100%; margin: 1rem 0; }
-th, td { border: 1px solid #ccc; padding: 0.3rem 0.5rem; text-align: left; vertical-align: top; }
-tbody th { background: #f2f2f2; }  /* group headings inside the BOM */
-
-dt { font-weight: bold; margin-top: 0.5rem; }
-dd { margin-left: 1rem; }
-
 figure a { display: block; }  /* diagrams link to their full-size image */
 
-/* Side-by-side photos (sprint galleries) */
-.gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 1rem; align-items: start; }
+/* Side-by-side photos and videos */
+.gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 1rem; align-items: start; }
 .gallery figure { margin: 0; }
+.gallery.two { grid-template-columns: 1fr 1fr; }
+figure.narrow img { max-width: 560px; }
+
+/* Status box on the overview page */
+.status { border-left: 4px solid #c62828; background: #fdf3f3; padding: 0.5rem 1rem; }
+
+table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: 0.95rem; }
+th, td { border: 1px solid #ccc; padding: 0.3rem 0.5rem; text-align: left; vertical-align: top; }
+td.num, th.num { text-align: right; white-space: nowrap; }
+tbody th { background: #f2f2f2; }  /* group headings inside the BOM */
+
+dt { font-weight: bold; margin-top: 0.8rem; }
+dd { margin-left: 1rem; }
+
+code { background: #f4f4f4; padding: 0 0.2rem; }
+pre { background: #f4f4f4; padding: 0.6rem; overflow-x: auto; }
 
 footer { margin-top: 3rem; font-size: 0.9rem; color: #555; }

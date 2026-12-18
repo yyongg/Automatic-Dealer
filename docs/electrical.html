@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The House: Electrical Design</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+  <h1>Electrical design</h1>
+  <p>The House: an automatic card shuffler and dealer.</p>
+  <nav>
+    <a href="index.html">Overview</a>
+    <a href="mechanical.html">Mechanical</a>
+    <a href="electrical.html" aria-current="page">Electrical</a>
+    <a href="software.html">Software</a>
+    <a href="bom.html">Budget</a>
+  </nav>
+</header>
+
+<main>
+
+<section id="power">
+  <h2>Power</h2>
+  <p>
+    The Raspberry Pi controls three stepper motors through three stepper drivers, one DC motor through an
+    H-bridge, three continuous-rotation servos, and five positional servos, and it reads six limit switches.
+    The motor drivers run on 12 V from a buck converter. We chose a buck converter module because it holds
+    a steady output voltage, and ours also shows the current draw, which made debugging much easier. A boost
+    converter gives our largest stepper 24 V. The Pi runs from a separate battery pack through a 5 V
+    converter.
+  </p>
+  <ul>
+    <li><b>Motor side:</b> a 6S 6000 mAh LiPo (22.2 V) feeds the buck converter (12 V for the stepper drivers and the H-bridge), and the boost converter (24 V for the largest stepper).</li>
+    <li><b>Logic side:</b> a pack of four 18650 cells feeds an 8 A UBEC, which makes 5 V for the Pi and for a servo rail on our perf board. The servos are powered from this rail, not from the Pi's 5 V pins, because a stalled servo can pull the Pi's supply down and reset it.</li>
+    <li><b>Grounds:</b> both sides share a common ground, so the Pi's signals mean the same thing to every driver.</li>
+  </ul>
+  <p>
+    The <a href="index.html#system">system diagram</a> shows every connection.
+  </p>
+
+  <h3>What failed</h3>
+  <p>
+    On our perf board, the 5 V servo rail bridged into the 12 V motor rail. That put 12 V onto parts that
+    run on 5 V and damaged the Raspberry Pi and our motor drivers, which ended our testing. If we built it
+    again, we would put the two rails on separate boards with connectors that cannot be swapped, fuse each
+    rail, and check every rail with a multimeter before plugging in the Pi.
+  </p>
+</section>
+
+<section id="pins">
+  <h2>Raspberry Pi pin map</h2>
+  <figure>
+    <a href="media/final%20gpio%20pin%20layout.jpeg"><img src="media/final%20gpio%20pin%20layout.jpeg" alt="Raspberry Pi 40-pin header with hand-written labels for limit switches, servos, steppers, the DC motor and the radio"></a>
+    <figcaption>Our final pin layout, drawn on the Pi's 40-pin header. LS = limit switch. Click to enlarge.</figcaption>
+  </figure>
+  <table>
+    <thead>
+      <tr><th>Device</th><th>GPIO (BCM)</th><th>Header pins</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Lift 1 stepper (main scissor lift)</td><td>DIR 23, STEP 24</td><td>16, 18</td></tr>
+      <tr><td>Slot lift stepper</td><td>STEP 20, DIR 21</td><td>38, 40</td></tr>
+      <tr><td>Base stepper (rotation)</td><td>STEP 8, DIR 7</td><td>24, 26</td></tr>
+      <tr><td>DC motor H-bridge</td><td>AIN1 5, AIN2 6, PWMA 13</td><td>29, 31, 33</td></tr>
+      <tr><td>Continuous servos 1, 2, 3</td><td>17, 27, 22</td><td>11, 13, 15</td></tr>
+      <tr><td>Positional servos 4, 5, 6, 7, 8</td><td>0, 19, 18, 12, 16</td><td>27, 35, 12, 32, 36</td></tr>
+      <tr><td>Limit switches 1 to 6</td><td>2, 3, 4, 10, 9, 11</td><td>3, 5, 7, 19, 21, 23</td></tr>
+      <tr><td>RYLR998 radio</td><td>TX 14, RX 15</td><td>8, 10</td></tr>
+      <tr><td>5 V rail, ground</td><td></td><td>2 and 4, 6</td></tr>
+    </tbody>
+  </table>
+  <ul>
+    <li>Each stepper driver takes a step and a direction signal. Every pulse on STEP moves the motor one step.</li>
+    <li>The H-bridge takes two direction pins and one PWM pin, which sets the dealer roller's power.</li>
+    <li>Each servo gets its own PWM signal from the Pi, with power from the 5 V servo rail.</li>
+    <li>Each limit switch is wired between its pin and ground, and the Pi's internal pull-up holds the pin high until the switch closes. No switch is connected to 5 V, which would damage the Pi.</li>
+  </ul>
+</section>
+
+<section id="peripherals">
+  <h2>Screen, camera, and radio</h2>
+  <ul>
+    <li><b>Touchscreen:</b> a 5-inch DSI touchscreen, connected to the Raspberry Pi 5's DSI port with a 500 mm cable so the screen can sit on the outside of the machine. Touch input comes back over the same cable.</li>
+    <li><b>Camera:</b> a Raspberry Pi Camera Module 3 on the Pi's CSI port, pointed at the corner of the card. Exposure, white balance, and focus are fixed in software (focus is set for a card about 8 cm away), so every photo looks the same and the recognition can rely on it.</li>
+    <li><b>Radio:</b> an RYLR998 LoRa module on the Pi's UART (GPIO 14 and 15, 115200 baud), powered from the Pi's 3.3 V pin. It receives the button presses from every puck.</li>
+  </ul>
+</section>
+
+<section id="puck">
+  <h2>Player puck</h2>
+  <p>
+    Each player holds a puck: a custom two-layer PCB designed in KiCad. It has four buttons for betting and
+    asking for a card, and it sends each press over radio to the machine.
+  </p>
+  <ul>
+    <li><b>Power:</b> two AAA batteries in a holder on the board (3 V). Power goes through a Schottky diode, which protects against batteries put in backwards, and a slider switch. The 3 V rail runs straight off the batteries, with no regulator. A green LED shows the board is on.</li>
+    <li><b>Microcontroller:</b> an STM32G441KB with decoupling capacitors on each supply pin, a 16 MHz crystal, and a 10 k&Omega; pull-down on BOOT0 so it always boots from flash. It is programmed through a 5-pin SWD header.</li>
+    <li><b>Buttons:</b> four Omron B3F tactile switches on PA1 to PA4. A press shorts the pin to ground; the internal pull-ups hold the pins high otherwise.</li>
+    <li><b>Status LEDs:</b> an amber "heartbeat" LED (PA15) lights while a message is sending, and an amber "error" LED is on PB3. Each LED has a 200 &Omega; resistor.</li>
+    <li><b>Radio:</b> the 2-pin header J2 (PA8, PA9) was laid out for an ultrasonic transmitter. After we switched to radio, the same header carries UART transmit (PA9) to an RYLR998 LoRa module. PA8 has no UART receive function, so the puck only transmits.</li>
+    <li><b>Which player:</b> each puck is flashed with its own ID (0 to 7), which sets its radio address and is sent in every message. Puck N always belongs to seat N, so the machine knows who pressed.</li>
+  </ul>
+  <div class="gallery">
+    <figure>
+      <a href="media/schematic/Screenshot%202026-12-10%20231436.png"><img src="media/schematic/Screenshot%202026-12-10%20231436.png" alt="KiCad schematic of the puck: battery, Schottky diode and slider switch, STM32G441KB with decoupling capacitors and crystal, four buttons, three LEDs, SWD header, and a 2-pin radio header"></a>
+      <figcaption>Puck schematic. Click to enlarge.</figcaption>
+    </figure>
+    <figure>
+      <a href="media/schematic/Screenshot%202026-12-10%20231347.png"><img src="media/schematic/Screenshot%202026-12-10%20231347.png" alt="KiCad PCB layout of the puck: a button in each corner, slider switch and microcontroller along the top, battery holder in the middle"></a>
+      <figcaption>Puck PCB layout: one button in each corner, with the battery holder in the middle.</figcaption>
+    </figure>
+  </div>
+  <p>
+    Design files: <a href="https://github.com/yyongg/Automatic-Dealer/tree/main/pcb_files/puck">KiCad project, Gerbers, and interactive BOM</a>.
+  </p>
+</section>
+
+</main>
+
+<footer>
+  <p>Olin College, Principles of Integrated Engineering, Fall 2026. Source code: <a href="https://github.com/yyongg/Automatic-Dealer">github.com/yyongg/Automatic-Dealer</a></p>
+</footer>
+
+</body>
+</html>

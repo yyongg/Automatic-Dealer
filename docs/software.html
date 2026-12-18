@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The House: Software and Firmware</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+  <h1>Software and firmware</h1>
+  <p>The House: an automatic card shuffler and dealer.</p>
+  <nav>
+    <a href="index.html">Overview</a>
+    <a href="mechanical.html">Mechanical</a>
+    <a href="electrical.html">Electrical</a>
+    <a href="software.html" aria-current="page">Software</a>
+    <a href="bom.html">Budget</a>
+  </nav>
+</header>
+
+<main>
+
+<section id="overview">
+  <h2>Overview</h2>
+  <p>
+    All source code is at <a href="https://github.com/yyongg/Automatic-Dealer">github.com/yyongg/Automatic-Dealer</a>.
+    The Raspberry Pi runs one Python program that holds the betting rules, draws the touchscreen, listens to
+    the pucks, and drives every motor. The pucks run C firmware on their STM32 microcontrollers.
+  </p>
+  <p>Run from the <code>firmware</code> folder on the Pi:</p>
+<pre>python3 lcd_screen/lcd.py --fullscreen     # the whole game on the touchscreen
+python3 lcd_screen/lcd.py --simulate       # the same game with a simulated machine
+python3 -m unittest discover -t . -s game/tests</pre>
+</section>
+
+<section id="structure">
+  <h2>Program structure</h2>
+  <p>The program runs three threads, so a slow movement never freezes the screen:</p>
+  <ul>
+    <li><b>Screen thread</b> (Tkinter): draws the window and runs the game loop. It must never wait, so it checks the machine and the radio every 20 ms.</li>
+    <li><b>Machine thread:</b> the only code that moves anything. It runs one command at a time; a shuffle can take minutes here without affecting the screen.</li>
+    <li><b>Radio thread:</b> reads the RYLR998 and puts each puck press on a queue for the game loop.</li>
+  </ul>
+  <p>The code is split into layers, and each layer only uses the ones below it:</p>
+  <table>
+    <thead>
+      <tr><th>Layer</th><th>Folder</th><th>Job</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Screen and rules</td><td><a href="https://github.com/yyongg/Automatic-Dealer/tree/main/firmware/lcd_screen">lcd_screen/</a></td><td>Draws the window, holds the betting rules (<code>PokerTable</code>), passes on button presses</td></tr>
+      <tr><td>Game loop</td><td><a href="https://github.com/yyongg/Automatic-Dealer/tree/main/firmware/game/loop">game/loop/</a></td><td>Decides what happens next: shuffle, deal, bet, collect</td></tr>
+      <tr><td>Machine</td><td><a href="https://github.com/yyongg/Automatic-Dealer/tree/main/firmware/game/machine">game/machine/</a></td><td>Runs one command at a time on its own thread and reports back</td></tr>
+      <tr><td>Steps</td><td><code>game/shuffle/</code>, <code>game/deal/</code></td><td>Put movements in the right order</td></tr>
+      <tr><td>Movements</td><td><code>game/movements.py</code></td><td>Refuses any movement that could jam or break something</td></tr>
+      <tr><td>Parts</td><td><a href="https://github.com/yyongg/Automatic-Dealer/tree/main/firmware/game/parts">game/parts/</a></td><td>One class per moving part, plus the stepper and servo drivers and the pin numbers</td></tr>
+    </tbody>
+  </table>
+  <p>
+    A full explanation of the game sequence and the safety rules is in
+    <a href="https://github.com/yyongg/Automatic-Dealer/blob/main/docs/game_loop.md">game_loop.md</a>.
+  </p>
+</section>
+
+<section id="sequence">
+  <h2>Game sequence</h2>
+  <table>
+    <thead>
+      <tr><th>Phase</th><th>What happens</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Home</td><td>Every part finds its starting position using its limit switch</td></tr>
+      <tr><td>Players, seats</td><td>Choose the number of players; the base turns slowly and each player presses a button when the dealer faces them</td></tr>
+      <tr><td>Load</td><td>Wait for the deck, then any puck's button 1 starts the hand</td></tr>
+      <tr><td>Shuffle, transfer</td><td>Three shuffle passes, then the deck moves into the dealer</td></tr>
+      <tr><td>Deal hole cards, bet</td><td>Two cards to each player, then a betting round from the pucks</td></tr>
+      <tr><td>Deal board, bet</td><td>Flop, turn and river, each followed by betting</td></tr>
+      <tr><td>Showdown, collect</td><td>Players agree on the winner, then the dealer ejects the rest of the deck</td></tr>
+    </tbody>
+  </table>
+  <p>
+    The game loop sends a command to the machine, then does nothing else with the machine until that
+    command reports <code>Done</code> or <code>Fault</code>. The commands are <code>home()</code>,
+    <code>learn_position(seat)</code>, <code>shuffle(passes)</code>, <code>transfer()</code>,
+    <code>deal(targets)</code> and <code>eject(cards)</code>. While a command runs, the machine reports <code>Progress</code> and
+    <code>CardDealt</code> events, which the screen shows.
+  </p>
+</section>
+
+<section id="protocol">
+  <h2>Puck radio protocol</h2>
+  <p>
+    Each puck's RYLR998 uses LoRa address N+1 (1 to 8), and the Pi's uses address 0. All modules use
+    915 MHz, network ID 18, spreading factor 9, 125 kHz bandwidth, and 115200 baud on the UART. Each button
+    press sends one message:
+  </p>
+<pre>puck&lt;N&gt;:&lt;ACTION&gt;        e.g. puck2:RAISE</pre>
+  <p>
+    <code>N</code> is the puck ID (0 to 7), and <code>ACTION</code> is <code>CALL</code>, <code>RAISE</code>,
+    <code>FOLD</code> or <code>DEAL</code>. The receiving module passes each message to the Pi as
+    <code>+RCV=&lt;address&gt;,&lt;length&gt;,&lt;data&gt;,&lt;RSSI&gt;,&lt;SNR&gt;</code>, which
+    <a href="https://github.com/yyongg/Automatic-Dealer/blob/main/firmware/lcd_screen/rf_receiver.py">rf_receiver.py</a>
+    decodes. A message from a puck with no seat in the current game is ignored. Nothing is acknowledged:
+    the screen changing is how a player knows the press arrived, and if it doesn't, they press again.
+  </p>
+  <p>
+    The <a href="https://github.com/yyongg/Automatic-Dealer/tree/main/firmware/puck-transmitter">puck firmware</a>
+    sets up the radio with AT commands at power-up, then polls the four buttons every 20 ms, which also
+    debounces them. On a press it sends <code>AT+SEND</code> to the radio, lights the heartbeat LED, and
+    waits 300 ms so a quick second press doesn't arrive while the radio is still busy. The full button
+    table is in the <a href="https://github.com/yyongg/Automatic-Dealer#player-pucks">README</a>.
+  </p>
+</section>
+
+<section id="safety">
+  <h2>Timing and failure handling</h2>
+  <ul>
+    <li><b>Speed:</b> the screen thread checks the machine and the radio every 20 ms, so presses feel immediate even while a motor is running.</li>
+    <li><b>Presses during movement:</b> betting presses are ignored while the machine moves, and only count from the player whose turn it is. Anyone else sees a message saying why.</li>
+    <li><b>Jams:</b> every move toward a limit switch has a time limit. If the switch doesn't close in time, every motor stops, the screen names the step that failed, and after a person clears the jam the machine homes again and continues. Chips and bets are kept.</li>
+    <li><b>Unsafe moves:</b> <code>movements.py</code> refuses moves that could break something, for example moving a lift while a pusher is out.</li>
+    <li><b>Stop:</b> the stop signal is checked at every motor step and servo wait.</li>
+    <li><b>Missing radio:</b> if the radio can't be opened, the game warns and runs without pucks, using the touchscreen buttons instead.</li>
+    <li><b>Uncalibrated parts:</b> a part refuses to start while any of its measured numbers is missing, rather than guessing a servo position.</li>
+  </ul>
+</section>
+
+<section id="motion">
+  <h2>Shuffling and dealing</h2>
+  <p>
+    <b>Shuffle:</b> for each pass, <a href="https://github.com/yyongg/Automatic-Dealer/blob/main/firmware/game/shuffle/slot_plan.py">slot_plan.py</a>
+    picks a random slot for every card using the operating system's random number generator, never putting
+    more cards in a slot than it holds. The machine moves the slots, feeds one card, waits for it to land,
+    and repeats, then the slot pusher restacks the deck. One pass leaves strong patterns in the deck, so the
+    game uses three passes by default.
+  </p>
+  <p>
+    <b>Deal:</b> <a href="https://github.com/yyongg/Automatic-Dealer/blob/main/firmware/game/parts/launcher.py">launcher.py</a>
+    starts the dealer's DC motor at a fixed power (60% for players, 45% for the closer board cards) and waits
+    for it to spin up. For each card, the weight drops onto the deck, the feeder pushes the bottom card into
+    the rollers, the feeder returns, and only then does the weight lift so the base can turn. These power
+    and timing values are starting guesses that we had not finished calibrating.
+  </p>
+  <p>
+    <b>Calibration:</b> the <a href="https://github.com/yyongg/Automatic-Dealer/tree/main/firmware/calibration">calibration scripts</a>
+    let us nudge each servo by hand, save its positions, limits, and timings to a file, and print the
+    numbers to paste into each part's file.
+  </p>
+  <p>
+    <b>Status:</b> the dealing parts (gate, lift pusher, dealer) are written. The files for lift 1, the slot
+    lift, the shuffler, the slot pusher, and the base were still empty when the electronics failed, so the
+    real machine could not run a full game.
+  </p>
+</section>
+
+<section id="camera">
+  <h2>Card recognition</h2>
+  <p>
+    <a href="https://github.com/yyongg/Automatic-Dealer/blob/main/firmware/camera/train.py">train.py</a>
+    first asks us to click the four corners of a box around the rank and suit in a card's corner. Then it
+    records one photo of each of the 52 cards, cropped to that box and straightened.
+    <a href="https://github.com/yyongg/Automatic-Dealer/blob/main/firmware/camera/recognize.py">recognize.py</a>
+    crops a new photo the same way, shrinks it, and compares it in colour against every training photo with
+    OpenCV template matching. The best match wins if its score is at least 0.7 out of 1; otherwise it
+    reports no card. Matching in colour helps tell red suits from black ones.
+  </p>
+  <p>
+    Photos are 1280 &times; 720 with fixed exposure, white balance, and focus. Recognition worked on single
+    cards held in front of the camera (see the <a href="index.html#media">overview</a>), but it is triggered
+    by hand and was never connected to the game, and we did not measure its accuracy over a full deck.
+  </p>
+</section>
+
+<section id="sorting">
+  <h2>Arranging the deck in a chosen order</h2>
+  <p>
+    Once the camera knows the deck order,
+    <a href="https://github.com/yyongg/Automatic-Dealer/blob/main/firmware/sorting_algorithm/card_sort.py">card_sort.py</a>
+    can use the slots as buckets in a radix sort. Each card's target position is written in base <i>n</i>,
+    where <i>n</i> is the number of slots, and each pass sends every card to the slot for one digit, then
+    restacks. With our 4 slots, a 52-card deck needs three passes, because 4 &times; 4 &times; 4 = 64 is the
+    first power of 4 that reaches 52. The algorithm has its own tests, but it never ran on the real machine.
+  </p>
+</section>
+
+<section id="plan">
+  <h2>Sprint 3 flowchart</h2>
+  <figure>
+    <a href="media/sprint%203/software_diagram.png"><img src="media/sprint%203/software_diagram.png" alt="Flowchart of one machine cycle from the sprint 3 plan: loading, shuffling into slots, restacking onto the lift, and dealing to players"></a>
+    <figcaption>
+      Our sprint 3 plan for one shuffle-and-deal cycle. Click to enlarge. The final code follows the same
+      order with two changes: the dealer runs at a fixed power instead of PID control, and the machine learns
+      each player's position at the start of the game instead of calculating it from the puck signal.
+    </figcaption>
+  </figure>
+</section>
+
+<section id="tests">
+  <h2>Testing</h2>
+  <p>
+    The <a href="https://github.com/yyongg/Automatic-Dealer/tree/main/firmware/game/tests">tests</a> run the
+    game loop against the simulated machine: normal hands, everyone folding, all-in hands, a missing card
+    being dealt again, and faults in the middle of a shuffle or a deal. They also check that no command is
+    sent before the previous one is done. 27 tests run
+    on a laptop and all pass; 4 more need the Pi's GPIO library.
+  </p>
+</section>
+
+<section id="dependencies">
+  <h2>Dependencies</h2>
+  <p>Raspberry Pi:</p>
+  <ul>
+    <li>Raspberry Pi 5 running Raspberry Pi OS, with Python 3</li>
+    <li><a href="https://gpiozero.readthedocs.io/">gpiozero</a> for motors, servos, and switches (<code>sudo apt install python3-gpiozero</code>)</li>
+    <li><a href="https://github.com/raspberrypi/picamera2">Picamera2</a> and libcamera for the camera (<code>sudo apt install python3-picamera2</code>)</li>
+    <li><a href="https://pyserial.readthedocs.io/">pyserial</a> for the radio (<code>sudo apt install python3-serial</code>)</li>
+    <li>OpenCV (<code>opencv-python</code>) and NumPy (<code>pip install -r requirements.txt</code>)</li>
+    <li>Tkinter for the screen (included with Python on Raspberry Pi OS)</li>
+    <li>The header UART turned on: <code>dtparam=uart0=on</code> in <code>/boot/firmware/config.txt</code></li>
+  </ul>
+  <p>Puck:</p>
+  <ul>
+    <li>STM32CubeIDE with the STM32G4 HAL (project file: <code>puck-transmitter.ioc</code>)</li>
+    <li>An ST-Link programmer on the SWD header</li>
+  </ul>
+  <p>Other tools:</p>
+  <ul>
+    <li>KiCad for the puck PCB, with the Interactive HTML BOM plugin</li>
+    <li>Onshape for CAD</li>
+  </ul>
+</section>
+
+</main>
+
+<footer>
+  <p>Olin College, Principles of Integrated Engineering, Fall 2026. Source code: <a href="https://github.com/yyongg/Automatic-Dealer">github.com/yyongg/Automatic-Dealer</a></p>
+</footer>
+
+</body>
+</html>
